@@ -1,0 +1,49 @@
+package com.ssafy.fintech.gifthub.post.entity;
+
+import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
+import com.ssafy.fintech.gifthub.user.entity.User;
+import jakarta.persistence.*;
+import lombok.*;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Getter
+@Builder
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "posts")
+@EntityListeners(AuditingEntityListener.class)
+public class Post {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private int price;
+
+    @Column(nullable = false)
+    private boolean isActive;
+
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @LastModifiedDate
+    private LocalDateTime modifiedAt;
+
+    @Column(nullable = false)
+    private int totalOfferedPrice;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "gifticon_id", nullable = false, unique = true)
+    private Gifticon gifticon;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "seller_user_id", nullable = false)
+    private User seller;
+}
