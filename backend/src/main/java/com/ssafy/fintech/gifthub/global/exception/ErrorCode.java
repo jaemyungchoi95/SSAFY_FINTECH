@@ -1,0 +1,22 @@
+package com.ssafy.fintech.gifthub.global.exception;
+
+import org.springframework.http.HttpStatus;
+
+public enum ErrorCode {
+    USER_NOT_FOUND(HttpStatus.NOT_FOUND, "user_not_found", "USER_NOT_FOUND", "사용자를 찾을 수 없습니다."),
+    DUPLICATE_EMAIL(HttpStatus.CONFLICT, "duplicate_email", "DUPLICATE_EMAIL", "이미 사용 중인 이메일입니다."),
+    BAD_REQUEST(HttpStatus.BAD_REQUEST, "bad_request", "BAD_REQUEST", "잘못된 요청입니다.");
+
+    public final HttpStatus httpStatus;
+    public final String typeSlug;
+    public final String title;
+    public final String defaultDetail;
+
+    ErrorCode(HttpStatus httpStatus, String typeSlug, String title, String defaultDetail) {
+        this.httpStatus = httpStatus;
+        this.typeSlug = typeSlug;
+        this.title = title;
+        this.defaultDetail = defaultDetail;
+    }
+    public String typeUrl() { return "https://api.example.com/problems/" + typeSlug; }
+}
