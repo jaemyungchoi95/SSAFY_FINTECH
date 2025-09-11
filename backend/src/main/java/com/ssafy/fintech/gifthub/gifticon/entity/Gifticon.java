@@ -2,6 +2,7 @@ package com.ssafy.fintech.gifthub.gifticon.entity;
 
 import com.ssafy.fintech.gifthub.menu.entity.Menu;
 import com.ssafy.fintech.gifthub.s3image.entity.S3Image;
+import com.ssafy.fintech.gifthub.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -23,7 +24,11 @@ public class Gifticon {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "s3_image_id")
     private S3Image s3Image;
 
