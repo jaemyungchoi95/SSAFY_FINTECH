@@ -46,4 +46,14 @@ public class Post {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "seller_user_id", nullable = false)
     private User seller;
+
+    public static Post of(int price, User user, Gifticon gifticon) {
+        return Post.builder()
+                .price(price)
+                .isActive(true)
+                .totalOfferedPrice(0)
+                .seller(user)
+                .gifticon(gifticon)
+                .build();
+    }
 }
