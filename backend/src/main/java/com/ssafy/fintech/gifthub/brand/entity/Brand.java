@@ -23,6 +23,9 @@ public class Brand {
     private Long id;
 
     @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
     private String logo_url;
 
     @OneToMany(mappedBy = "brand", cascade = CascadeType.ALL)
