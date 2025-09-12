@@ -1,21 +1,20 @@
-version: '3.8'
 
 services:
-#  mysql:
-#    image: mysql:8.0
-#    container_name: gifthub-mysql
-#    environment:
-#      MYSQL_ROOT_PASSWORD: 채워넣으시오
-#      MYSQL_DATABASE: gifthub
-#      MYSQL_CHARACTER_SET_SERVER: utf8mb4
-#      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
-#    ports:
-#      - "3306:3306"
-#    volumes:
-#      - mysql_data:/var/lib/mysql
-#    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
-#    networks:
-#      - gifthub-network
+  mysql:
+    image: mysql:8.0
+    container_name: gifthub-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: 2203
+      MYSQL_DATABASE: gifthub
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    networks:
+      - gifthub-network
 
   spring-app:
     build: .

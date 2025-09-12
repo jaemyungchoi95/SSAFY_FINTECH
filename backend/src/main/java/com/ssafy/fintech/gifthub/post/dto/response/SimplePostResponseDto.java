@@ -1,0 +1,27 @@
+package com.ssafy.fintech.gifthub.post.dto.response;
+
+import com.ssafy.fintech.gifthub.brand.entity.Brand;
+import com.ssafy.fintech.gifthub.menu.entity.Menu;
+import com.ssafy.fintech.gifthub.post.entity.Post;
+
+// 거래소 메인페이지 목록 조회용 responseDto
+public record SimplePostResponseDto(
+        String menuImageUrl,
+        String menuName,
+        String brandName,
+        int menuPrice,
+        int postPrice
+
+) {
+    public static SimplePostResponseDto from(Post post) {
+        Menu menu = post.getGifticon().getMenu();
+        Brand brand = menu.getBrand();
+        return new SimplePostResponseDto(
+                menu.getImage_url(),
+                menu.getName(),
+                brand.getName(),
+                menu.getPrice(),
+                post.getPrice()
+        );
+    }
+}
