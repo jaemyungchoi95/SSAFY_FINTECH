@@ -56,4 +56,8 @@ public class Post {
                 .gifticon(gifticon)
                 .build();
     }
+
+    public void updatePrice(int newPrice) {
+        this.price = newPrice;
+    }
 }
