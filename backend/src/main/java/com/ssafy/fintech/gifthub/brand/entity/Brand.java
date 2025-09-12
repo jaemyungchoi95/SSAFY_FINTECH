@@ -26,7 +26,6 @@ public class Brand {
     @Column(nullable = false)
     private String name;
 
-    @JsonProperty("logo_url")
     @Column(name = "logo_url", nullable = false)
     private String logoUrl;
 
