@@ -1,5 +1,7 @@
 package com.ssafy.fintech.gifthub.gifticon.entity;
 
+import com.ssafy.fintech.gifthub.global.exception.CustomException;
+import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.menu.entity.Menu;
 import com.ssafy.fintech.gifthub.s3image.entity.S3Image;
 import com.ssafy.fintech.gifthub.user.entity.User;
@@ -49,4 +51,25 @@ public class Gifticon {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "menu_id")
     private Menu menu;
+
+    public void makeForSale() {
+        if (this.status != GifticonStatus.AVAILABLE) {
+            throw CustomException.of(ErrorCode.INVALID_GIFTICON_STATE);
+        }
+        this.status = GifticonStatus.FOR_SALE;
+    }
+
+    public void cancelSale() {
+        if (this.status != GifticonStatus.FOR_SALE) {
+            throw CustomException.of(ErrorCode.INVALID_GIFTICON_STATE);
+        }
+        this.status = GifticonStatus.AVAILABLE;
+    }
+
+    public void use() {
+        if (this.status == GifticonStatus.USED) {
+            throw CustomException.of(ErrorCode.INVALID_GIFTICON_STATE);
+        }
+        this.status = GifticonStatus.USED;
+    }
 }
