@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus;
 /** 성공 응답 전용. 실패는 ProblemDetail 사용. */
 public record ApiResponse<T>(
         int status,     // 200, 201 ...
-        String message, // "OK", "CREATED" ...
+        String message, // "...성공하였습니다".
         T data          // 본문
 ) {
     public static <T> ApiResponse<T> of(HttpStatus status, String message, T data) {
