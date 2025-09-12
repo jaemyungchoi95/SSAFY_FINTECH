@@ -18,6 +18,8 @@ import java.util.Arrays;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    private static final String[] whiteList = {"/", "/login/**", "/oauth2/**", "/api/brands"};
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, 
                                           CustomOAuth2UserService customOAuth2UserService,
@@ -30,7 +32,7 @@ public class SecurityConfig {
                     //  - Spring Security OAuth2의 기본 엔드포인트들
                     //  - /oauth2/authorization/{provider} - OAuth2 로그인 시작점
                     //  - /login/oauth2/code/{provider} - OAuth2 콜백 URL (SSAFY에서 인증 후 돌아오는 곳)
-                .requestMatchers("/", "/login/**", "/oauth2/**").permitAll()
+                .requestMatchers(whiteList).permitAll()
                 .anyRequest().authenticated()
             )
             .oauth2Login(oauth2 -> oauth2
