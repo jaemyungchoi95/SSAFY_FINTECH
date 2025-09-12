@@ -11,7 +11,6 @@ public record SimplePostResponseDto(
         String brandName,
         int menuPrice,
         int postPrice
-
 ) {
     public static SimplePostResponseDto from(Post post) {
         Menu menu = post.getGifticon().getMenu();
