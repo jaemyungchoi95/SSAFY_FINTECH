@@ -21,20 +21,12 @@ public class OcrService {
 
     private final WebClient webClient;
     private final ObjectMapper objectMapper;
+    private static final String openaiApiModel = "gpt-5-nano";
 
     public Mono<GifticonOcrDto> extractGifticonInfo(MultipartFile file) {
         return Mono.fromCallable(() -> Base64Encoder.encode(file))
                 .flatMap(encodedString -> {
                     OcrRequestDto requestDto = buildRequest(encodedString);
-
-                    // **여기서 JSON 본문을 로그로 출력**
-                    try {
-                        String jsonPayload = objectMapper.writeValueAsString(requestDto);
-                        System.out.println("Sending JSON Payload: " + jsonPayload);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-
                     return webClient.post()
                             .contentType(MediaType.APPLICATION_JSON)
                             .bodyValue(requestDto)
@@ -83,7 +75,7 @@ public class OcrService {
         OcrRequestDto.ResponseFormat responseFormat = OcrRequestDto.ResponseFormat.builder().type("json_object").build();
 
         return OcrRequestDto.builder()
-                .model("gpt-5-nano")
+                .model(openaiApiModel)
                 .messages(List.of(systemMessage, userMessage))
                 .responseFormat(responseFormat)
                 .build();

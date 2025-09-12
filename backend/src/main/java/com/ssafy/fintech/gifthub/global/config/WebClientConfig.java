@@ -8,10 +8,10 @@ import org.springframework.web.reactive.function.client.WebClient;
 @Configuration
 public class WebClientConfig {
 
-    @Value("${ocr.openai.api.url}")
+    @Value("${openai.api.url}")
     private String openaiApiUrl;
 
-    @Value("${ocr.openai.api.key}")
+    @Value("${openai.api.key}")
     private String openaiApiKey;
 
     @Bean

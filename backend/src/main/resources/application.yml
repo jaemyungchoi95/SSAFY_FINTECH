@@ -55,8 +55,7 @@ app:
   frontend:
     url: ${FRONTEND_URL}
 
-ocr:
-  openai:
-    api:
-      url: https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions
-      key: ${OCR_OPENAI_API_KEY}
+openai:
+  api:
+    url: https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions
+    key: ${OCR_OPENAI_API_KEY}
