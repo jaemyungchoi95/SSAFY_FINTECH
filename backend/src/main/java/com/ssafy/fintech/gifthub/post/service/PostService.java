@@ -56,6 +56,7 @@ public class PostService {
 
 
         // 기프티콘 상태전환 사용가능 -> 판매중
+
         // Post 저장
         postRepository.save(post);
 
