@@ -15,7 +15,7 @@ public record PostDetailResponseDto(
         String menuName,
         String menuDescription,
         int menuPrice,  // 원가
-        int price,  // 판매가
+        int postPrice,  // 판매가
         int peopleCount, // 현재 몇명이 보고 있는지
         boolean isActive,
         LocalDateTime createdAt,
