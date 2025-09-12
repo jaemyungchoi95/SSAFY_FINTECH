@@ -18,7 +18,8 @@ import java.util.Arrays;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private static final String[] whiteList = {"/", "/login/**", "/oauth2/**", "/api/brands"};
+    private static final String[] whiteList = {"/", "/login/**", "/oauth2/**",
+            "/api/brands", "/api/gifticons"};
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, 
