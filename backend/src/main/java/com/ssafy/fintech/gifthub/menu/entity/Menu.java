@@ -34,6 +34,9 @@ public class Menu {
     @Column(nullable = false)
     private String image_url;
 
+    @Column(nullable = false)
+    private String title;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "brand_id")
     private Brand brand;
