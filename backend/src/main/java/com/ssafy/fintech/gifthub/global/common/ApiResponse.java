@@ -9,7 +9,7 @@ public record ApiResponse<T>(
         T data          // 본문
 ) {
     public static <T> ApiResponse<T> of(HttpStatus status, String message, T data) {
-        return new ApiResponse<>(status.value(), message, data);
+        return new ApiResponse<>(status.name(), message, data);
     }
     public static <T> ApiResponse<T> ok(T data) {
         return of(HttpStatus.OK, "OK", data);
