@@ -1,5 +1,6 @@
 package com.ssafy.fintech.gifthub.gifticon.controller;
 
+import com.ssafy.fintech.gifthub.gifticon.dto.GifticonStatusCountResponseDto;
 import com.ssafy.fintech.gifthub.gifticon.service.GifticonService;
 import com.ssafy.fintech.gifthub.global.annotation.UserId;
 import com.ssafy.fintech.gifthub.global.common.ApiResponse;
@@ -11,13 +12,13 @@ import com.ssafy.fintech.gifthub.s3image.service.S3ImageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Mono;
-
 
 @Slf4j
 @RestController
@@ -47,5 +48,11 @@ public class GifticonController {
                 gifticonService.saveGifticon(ocrDto, userId, s3Image);
                 return Mono.empty();
             }).thenReturn(ApiResponse.of(HttpStatus.OK, "기프티콘 등록에 성공하였습니다.", null));
+    }
+
+    @GetMapping("/count")
+    public ApiResponse<GifticonStatusCountResponseDto> getGifticonCountsByStatus(@UserId Long userId) {
+        GifticonStatusCountResponseDto gifticonStatusCountResponseDto = gifticonService.getGifticonCountsByStatus(userId);
+        return ApiResponse.of(HttpStatus.OK, "기프티콘 상태별 개수 조회 성공", gifticonStatusCountResponseDto);
     }
 }

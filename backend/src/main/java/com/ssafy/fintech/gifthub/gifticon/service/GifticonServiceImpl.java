@@ -1,5 +1,6 @@
 package com.ssafy.fintech.gifthub.gifticon.service;
 
+import com.ssafy.fintech.gifthub.gifticon.dto.GifticonStatusCountResponseDto;
 import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
 import com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus;
 import com.ssafy.fintech.gifthub.gifticon.repository.GifticonRepository;
@@ -61,7 +62,10 @@ public class GifticonServiceImpl implements GifticonService {
     }
 
     @Override
-    public Long getTotalGifticonCount(Long userId) {
-        return gifticonRepository.countByUser_Id(userId);
+    public GifticonStatusCountResponseDto getGifticonCountsByStatus(Long userId) {
+        Long availableCount = gifticonRepository.countByUser_IdAndStatus(userId, GifticonStatus.AVAILABLE);
+        Long forSaleCount = gifticonRepository.countByUser_IdAndStatus(userId, GifticonStatus.FOR_SALE);
+        Long usedCount = gifticonRepository.countByUser_IdAndStatus(userId, GifticonStatus.USED);
+        return GifticonStatusCountResponseDto.create(availableCount, forSaleCount, usedCount);
     }
 }
