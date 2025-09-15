@@ -1,4 +1,4 @@
-package com.ssafy.fintech.gifthub.global.api;
+package com.ssafy.fintech.gifthub.global.common;
 
 import org.springframework.http.HttpStatus;
 

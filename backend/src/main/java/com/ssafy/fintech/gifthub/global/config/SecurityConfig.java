@@ -18,8 +18,10 @@ import java.util.Arrays;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private static final String[] whiteList = {"/", "/login/**", "/oauth2/**",
-            "/api/brands", "/api/gifticons"};
+    private static final String[] whiteList = {
+            "/", "/login/**", "/oauth2/**",
+            "/api/brands", "/api/gifticons"
+    };
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, 
@@ -39,6 +41,13 @@ public class SecurityConfig {
             .oauth2Login(oauth2 -> oauth2
                 .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
                 .successHandler(oAuth2SuccessHandler)
+            )
+            .exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint((request, response, authException) -> {
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.setStatus(401);
+                    response.getWriter().write("{\"error\":\"Unauthorized\",\"message\":\"인증되지 않았습니다.\"}");
+                })
             );
 
         return http.build();
