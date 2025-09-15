@@ -2,12 +2,11 @@ package com.ssafy.fintech.gifthub.post.controller;
 
 import com.ssafy.fintech.gifthub.global.annotation.UserId;
 import com.ssafy.fintech.gifthub.global.common.ApiResponse;
-import com.ssafy.fintech.gifthub.global.api.ApiResponse;
 import com.ssafy.fintech.gifthub.global.common.CursorTokenUtil;
 import com.ssafy.fintech.gifthub.post.dto.request.CreatePostRequestDto;
 import com.ssafy.fintech.gifthub.post.dto.request.UpdatePostRequestDto;
 import com.ssafy.fintech.gifthub.post.dto.response.PostDetailResponseDto;
-import com.ssafy.fintech.gifthub.post.dto.response.PostSliceResponseDto;
+import com.ssafy.fintech.gifthub.global.common.SliceResponseDto;
 import com.ssafy.fintech.gifthub.post.dto.response.SimplePostResponseDto;
 import com.ssafy.fintech.gifthub.post.service.PostService;
 import lombok.RequiredArgsConstructor;
@@ -35,23 +34,23 @@ public class PostController {
 
     // 거래소 메인 목록 or 사용자별 거래글 목록 조회
     @GetMapping
-    public ResponseEntity<ApiResponse<PostSliceResponseDto<SimplePostResponseDto>>> getPosts(
+    public ResponseEntity<ApiResponse<SliceResponseDto<SimplePostResponseDto>>> getPosts(
             @RequestParam(name = "userId", required = false) Long userId,
             @RequestParam(name = "sortMode", defaultValue = "LATEST") CursorTokenUtil.SortMode sortMode,
             @RequestParam(name = "cursor", required = false) String cursorToken,
             @RequestParam(name = "limit", defaultValue = "10") int limit) {
-        PostSliceResponseDto<SimplePostResponseDto> slice = postService.getPosts(userId, sortMode, cursorToken, limit);
+        SliceResponseDto<SimplePostResponseDto> slice = postService.getPosts(userId, sortMode, cursorToken, limit);
         return ResponseEntity.ok(ApiResponse.ok(slice));
     }
 
     // 브랜드별 거래글 목록 조회 (정렬 옵션 포함)
     @GetMapping("/brand/{brandId}")
-    public ResponseEntity<ApiResponse<PostSliceResponseDto<SimplePostResponseDto>>> getPostsByBrand(
+    public ResponseEntity<ApiResponse<SliceResponseDto<SimplePostResponseDto>>> getPostsByBrand(
             @PathVariable Long brandId,
             @RequestParam(name = "sortMode", defaultValue = "LATEST") CursorTokenUtil.SortMode sortMode,
             @RequestParam(name = "cursor", required = false) String cursor,
             @RequestParam(name = "limit", defaultValue = "10") int limit) {
-        PostSliceResponseDto<SimplePostResponseDto> slice = postService.getPostsByBrand(brandId, sortMode, cursor, limit);
+        SliceResponseDto<SimplePostResponseDto> slice = postService.getPostsByBrand(brandId, sortMode, cursor, limit);
         return ResponseEntity.ok(ApiResponse.ok(slice));
     }
 
@@ -65,8 +64,8 @@ public class PostController {
     // 거래글 수정
     @PutMapping("/{postId}")
     public ResponseEntity<ApiResponse<PostDetailResponseDto>> updatePost(@UserId Long userId,
-                                                                         @PathVariable Long postId,
-                                                                         @RequestBody UpdatePostRequestDto requestDto) {
+                                                                                                              @PathVariable Long postId,
+                                                                                                              @RequestBody UpdatePostRequestDto requestDto) {
         PostDetailResponseDto updatedPost = postService.updatePost(userId, postId, requestDto);
         return ResponseEntity.ok(ApiResponse.ok(updatedPost));
     }
