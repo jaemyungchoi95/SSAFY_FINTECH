@@ -2,6 +2,7 @@ package com.ssafy.fintech.gifthub.menu.entity;
 
 import com.ssafy.fintech.gifthub.brand.entity.Brand;
 import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
+import com.ssafy.fintech.gifthub.s3image.entity.S3Image;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -32,10 +33,11 @@ public class Menu {
     private int price;
 
     @Column(nullable = false)
-    private String image_url;
-
-    @Column(nullable = false)
     private String title;
+
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "s3_image_id")
+    private S3Image s3Image;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "brand_id")
@@ -44,4 +46,5 @@ public class Menu {
     @OneToMany(mappedBy = "menu", cascade = CascadeType.ALL)
     private List<Gifticon> gifticons = new ArrayList<>();
 }
+
 
