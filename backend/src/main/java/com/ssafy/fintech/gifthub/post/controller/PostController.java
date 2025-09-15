@@ -1,7 +1,7 @@
 package com.ssafy.fintech.gifthub.post.controller;
 
 import com.ssafy.fintech.gifthub.global.annotation.UserId;
-import com.ssafy.fintech.gifthub.global.api.ApiResponse;
+import com.ssafy.fintech.gifthub.global.common.ApiResponse;
 import com.ssafy.fintech.gifthub.global.common.CursorTokenUtil;
 import com.ssafy.fintech.gifthub.post.dto.request.CreatePostRequestDto;
 import com.ssafy.fintech.gifthub.post.dto.request.UpdatePostRequestDto;
