@@ -2,7 +2,7 @@ package com.ssafy.fintech.gifthub.brand.controller;
 
 import com.ssafy.fintech.gifthub.brand.dto.BrandResponseDto;
 import com.ssafy.fintech.gifthub.brand.service.BrandService;
-import com.ssafy.fintech.gifthub.global.api.ApiResponse;
+import com.ssafy.fintech.gifthub.global.common.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
