@@ -8,7 +8,8 @@ public enum ErrorCode {
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "bad_request", "BAD_REQUEST", "잘못된 요청입니다."),
     INVALID_GIFTICON_STATE(HttpStatus.BAD_REQUEST, "bad_request", "BAD_REQUEST", "기프티콘 상태가 올바르지 않습니다."),
     BRAND_TITLE_NOT_MATCHED(HttpStatus.NOT_FOUND, "brand_title_not_matched", "BRAND_TITLE_NOT_MATCHED", "브랜드, 타이틀과 매치하는 정보를 찾을 수 없습니다."),
-    S3_UPLOAD_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "s3_upload_error", "S3_UPLOAD_ERROR", "S3 업로드에 실패했습니다.");
+    S3_UPLOAD_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "s3_upload_error", "S3_UPLOAD_ERROR", "S3 업로드에 실패했습니다."),
+    PRESIGNED_URL_GENERATION_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "presigned_url_generation_error", "PRESIGNED_URL_GENERATION_ERROR", "Presigned URL 생성 오류가 발생했습니다.");
 
     public final HttpStatus httpStatus;
     public final String typeSlug;
