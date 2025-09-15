@@ -2,6 +2,7 @@ package com.ssafy.fintech.gifthub.post.service;
 
 import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
 import com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus;
+import com.ssafy.fintech.gifthub.gifticon.repository.GifticonRepository;
 import com.ssafy.fintech.gifthub.global.common.CursorTokenUtil;
 import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
