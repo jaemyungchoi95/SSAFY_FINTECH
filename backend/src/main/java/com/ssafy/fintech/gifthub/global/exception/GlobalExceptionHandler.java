@@ -1,6 +1,7 @@
 package com.ssafy.fintech.gifthub.global.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,6 +28,8 @@ public ResponseEntity<ApiResponse<UserDto>> get(@PathVariable Long id) {
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     private static final MediaType PROBLEM_JSON = MediaType.valueOf("application/problem+json");
+    @Value("${app.backend.url}")
+    private String problemBaseUrl;
 
     private ProblemDetail problem(HttpStatus status, String typeUrl, String title, String detail, String instance) {
         ProblemDetail pd = ProblemDetail.forStatus(status);

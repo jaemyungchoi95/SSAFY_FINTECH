@@ -7,8 +7,7 @@ public enum ErrorCode {
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "duplicate_email", "DUPLICATE_EMAIL", "이미 사용 중인 이메일입니다."),
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "bad_request", "BAD_REQUEST", "잘못된 요청입니다."),
     INVALID_GIFTICON_STATE(HttpStatus.BAD_REQUEST, "bad_request", "BAD_REQUEST", "기프티콘 상태가 올바르지 않습니다."),
-    BRAND_TITLE_NOT_MATCHED(HttpStatus.NOT_FOUND, "brand_title_not_matched", "BRAND_TITLE_NOT_MATCHED", "브랜드, 타이틀과 매치하는 정보를 찾을 수 없습니다.");
-    INVALID_GIFTICON_STATE(HttpStatus.BAD_REQUEST, "bad_request", "BAD_REQUEST", "기프티콘 상태가 올바르지 않습니다."),
+    BRAND_TITLE_NOT_MATCHED(HttpStatus.NOT_FOUND, "brand_title_not_matched", "BRAND_TITLE_NOT_MATCHED", "브랜드, 타이틀과 매치하는 정보를 찾을 수 없습니다."),
     GIFTICON_NOT_FOUND(HttpStatus.NOT_FOUND, "gifticon_not_found", "GIFTICON_NOT_FOUND", "기프티콘을 찾을 수 없습니다."),
     UNAUTHORIZED(HttpStatus.FORBIDDEN, "unauthorized", "UNAUTHORIZED", "권한이 없습니다."),
     GIFTICON_STATUS_UNAVAILABLE(HttpStatus.BAD_REQUEST, "gifticon_status_unavailable", "GIFTICON_STATUS_UNAVAILABLE", "기프티콘이 판매 가능한 상태가 아닙니다."),
@@ -26,5 +25,8 @@ public enum ErrorCode {
         this.title = title;
         this.defaultDetail = defaultDetail;
     }
-    public String typeUrl() { return "https://api.example.com/problems/" + typeSlug; }
+
+    public String typeUrl() {
+        return "/problems/" + typeSlug;
+    }
 }
