@@ -2,7 +2,10 @@ package com.ssafy.fintech.gifthub.s3.service;
 
 import com.amazonaws.services.s3.AmazonS3Client;
 import com.amazonaws.services.s3.model.ObjectMetadata;
+import com.ssafy.fintech.gifthub.global.exception.CustomException;
+import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.s3.dto.S3UploadDto;
+import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,14 +25,19 @@ public class S3ServiceImpl implements S3Service {
     private String bucket;
 
     @Override
-    public S3UploadDto upload(@NotNull MultipartFile multipartFile, @NotNull String dirName) throws IOException {
+    @Transactional
+    public S3UploadDto upload(@NotNull MultipartFile multipartFile, @NotNull String dirName) {
         String s3Key = dirName + "/" + UUID.randomUUID() + "-" + multipartFile.getOriginalFilename();
 
         ObjectMetadata metadata = new ObjectMetadata();
         metadata.setContentLength(multipartFile.getSize());
         metadata.setContentType(multipartFile.getContentType());
 
-        amazonS3Client.putObject(bucket, s3Key, multipartFile.getInputStream(), metadata);
+        try {
+            amazonS3Client.putObject(bucket, s3Key, multipartFile.getInputStream(), metadata);
+        } catch (IOException e) {
+            throw CustomException.of(ErrorCode.S3_UPLOAD_ERROR);
+        }
         String fileUrl = amazonS3Client.getUrl(bucket, s3Key).toString();
 
         return S3UploadDto.builder()

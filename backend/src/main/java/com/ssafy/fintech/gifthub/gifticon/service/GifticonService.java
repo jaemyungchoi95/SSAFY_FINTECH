@@ -3,12 +3,15 @@ package com.ssafy.fintech.gifthub.gifticon.service;
 import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
 import com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus;
 import com.ssafy.fintech.gifthub.gifticon.repository.GifticonRepository;
+import com.ssafy.fintech.gifthub.global.exception.CustomException;
+import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.menu.entity.Menu;
 import com.ssafy.fintech.gifthub.menu.repository.MenuRepository;
 import com.ssafy.fintech.gifthub.s3image.entity.S3Image;
 import com.ssafy.fintech.gifthub.user.entity.User;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
 import com.ssafy.fintech.gifthub.ocr.dto.GifticonOcrDto;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -26,11 +29,11 @@ public class GifticonService {
     private final MenuRepository menuRepository;
     private final UserRepository userRepository;
 
-    public Gifticon saveGifticon(GifticonOcrDto ocrDto, Long userId, S3Image s3Image) {
-        Optional<Menu> menuOptional = menuRepository.findByMenuNameAndBrandName(ocrDto.getTitle(), ocrDto.getBrand());
+    @Transactional
+    public void saveGifticon(GifticonOcrDto ocrDto, Long userId, S3Image s3Image) {
+        Optional<Menu> menuOptional = menuRepository.findFirstByMenuNameAndBrandName(ocrDto.getTitle(), ocrDto.getBrand());
         if (menuOptional.isEmpty()) {
-            // 메뉴가 존재하지 않을 경우의 처리
-            return null;
+            throw CustomException.of(ErrorCode.BRAND_TITLE_NOT_MATCHED);
         }
 
         Menu menu = menuOptional.get();
@@ -48,6 +51,6 @@ public class GifticonService {
                 .s3Image(s3Image)
                 .build();
 
-        return gifticonRepository.save(gifticon);
+        gifticonRepository.save(gifticon);
     }
 }
