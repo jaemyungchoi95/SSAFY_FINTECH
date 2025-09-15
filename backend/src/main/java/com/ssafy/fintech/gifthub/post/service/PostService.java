@@ -9,7 +9,7 @@ import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.post.dto.request.CreatePostRequestDto;
 import com.ssafy.fintech.gifthub.post.dto.request.UpdatePostRequestDto;
 import com.ssafy.fintech.gifthub.post.dto.response.PostDetailResponseDto;
-import com.ssafy.fintech.gifthub.post.dto.response.PostSliceResponseDto;
+import com.ssafy.fintech.gifthub.global.common.SliceResponseDto;
 import com.ssafy.fintech.gifthub.post.dto.response.SimplePostResponseDto;
 import com.ssafy.fintech.gifthub.post.entity.Post;
 import com.ssafy.fintech.gifthub.post.repository.PostRepository;
@@ -74,7 +74,7 @@ public class PostService {
         return 5;
     }
 
-    public PostSliceResponseDto<SimplePostResponseDto> getPosts(Long userId, CursorTokenUtil.SortMode sortMode, String cursor, int limit) {
+    public SliceResponseDto<SimplePostResponseDto> getPosts(Long userId, CursorTokenUtil.SortMode sortMode, String cursor, int limit) {
         Pageable pageable = PageRequest.of(0, limit);
         CursorTokenUtil.Payload payload = CursorTokenUtil.decodeOrNull(cursor);
         
@@ -91,7 +91,7 @@ public class PostService {
         List<SimplePostResponseDto> items = convertToSimplePostDtos(slice);
         String nextCursor = generateNextCursor(slice, sortMode);
 
-        return PostSliceResponseDto.of(nextCursor, items);
+        return SliceResponseDto.of(nextCursor, items);
     }
 
     private Slice<Post> fetchAllPostsBySort(CursorTokenUtil.SortMode sortMode, CursorTokenUtil.Payload payload, Pageable pageable) {
@@ -142,7 +142,7 @@ public class PostService {
                 userId, expiresAt, payload.k2(), pageable);
     }
 
-    public PostSliceResponseDto<SimplePostResponseDto> getPostsByBrand(Long brandId, CursorTokenUtil.SortMode sortMode, String cursor, int limit) {
+    public SliceResponseDto<SimplePostResponseDto> getPostsByBrand(Long brandId, CursorTokenUtil.SortMode sortMode, String cursor, int limit) {
         Pageable pageable = PageRequest.of(0, limit);
         CursorTokenUtil.Payload payload = CursorTokenUtil.decodeOrNull(cursor);
         
@@ -150,7 +150,7 @@ public class PostService {
         List<SimplePostResponseDto> items = convertToSimplePostDtos(slice);
         String nextCursor = generateNextCursor(slice, sortMode);
         
-        return PostSliceResponseDto.of(nextCursor, items);
+        return SliceResponseDto.of(nextCursor, items);
     }
 
     private Slice<Post> fetchPostsByBrandAndSort(Long brandId, CursorTokenUtil.SortMode sortMode, CursorTokenUtil.Payload payload, Pageable pageable) {
