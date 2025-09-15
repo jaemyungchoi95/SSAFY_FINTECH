@@ -1,13 +1,18 @@
 package com.ssafy.fintech.gifthub.gifticon.controller;
 
+import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
+import com.ssafy.fintech.gifthub.gifticon.service.GifticonService;
 import com.ssafy.fintech.gifthub.global.annotation.UserId;
-import com.ssafy.fintech.gifthub.global.api.ApiResponse;
+import com.ssafy.fintech.gifthub.global.common.ApiResponse;
+import com.ssafy.fintech.gifthub.global.exception.CustomException;
+import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.ocr.service.OcrService;
+import com.ssafy.fintech.gifthub.s3.dto.S3UploadDto;
 import com.ssafy.fintech.gifthub.s3.service.S3Service;
+import com.ssafy.fintech.gifthub.s3image.entity.S3Image;
+import com.ssafy.fintech.gifthub.s3image.service.S3ImageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -23,30 +28,38 @@ import java.io.IOException;
 @RequestMapping("/api/gifticons")
 public class GifticonController {
 
-    private static final Logger logger = LoggerFactory.getLogger(GifticonController.class);
-
     private final OcrService ocrService;
     private final S3Service s3Service;
+    private final S3ImageService s3ImageService;
+    private final GifticonService gifticonService;
 
     @PostMapping
-    public Mono<?> registerGifticon(@UserId Long userId, @RequestPart("file") MultipartFile file) {
+    public Mono<ApiResponse<Gifticon>> registerGifticon(@UserId Long userId, @RequestPart("file") MultipartFile file) {
+        return ocrService.extractGifticonInfo(file)
+            .flatMap(ocrDto -> {
+                log.debug("기프티콘 추출 정보: {}", ocrDto);
 
-        return ocrService.extractGifticonInfo(file) // 기프티콘 정보 추출
-                .doOnNext(ocrDto -> {
-                    logger.info("기프티콘 이미지 추출 정보");
-                    logger.info("  Title: {}", ocrDto.getTitle());
-                    logger.info("  Brand: {}", ocrDto.getBrand());
-                    logger.info("  Expires At: {}", ocrDto.getExpiresAt());
-                    String brand = ocrDto.getBrand();
-                    // s3 저장
-                    try {
-                        String dirName = "user-" + userId + "/" + brand;
-                        String s = s3Service.upload(file, dirName);
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
+                try {
+                    // S3에 이미지 업로드
+                    String dirName = "user-" + userId + "/" + ocrDto.getBrand();
+                    S3UploadDto s3Info = s3Service.upload(file, dirName);
+                    log.debug("S3 이미지 저장 성공, URL = {}", s3Info.getFileUrl());
+
+                    // S3Image 엔티티 생성 및 저장
+                    S3Image s3Image = S3Image.create(s3Info.getBucket(), s3Info.getS3Key());
+                    S3Image savedS3Image = s3ImageService.save(s3Image);
+
+                    // Gifticon 저장
+                    Gifticon savedGifticon = gifticonService.saveGifticon(ocrDto, userId, savedS3Image);
+                    if (savedGifticon == null) {
+                        return Mono.error(CustomException.of(ErrorCode.BRAND_TITLE_NOT_MATCHED));
                     }
-                })
-                .map(ApiResponse::created);
+                    return Mono.just(savedGifticon);
+
+                } catch (IOException e) {
+                    return Mono.error(new RuntimeException("S3 업로드에 실패했습니다.", e));
+                }
+            })
+            .map(ApiResponse::created);
     }
 }
-

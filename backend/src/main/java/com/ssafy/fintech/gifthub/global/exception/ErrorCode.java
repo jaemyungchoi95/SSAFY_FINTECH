@@ -6,7 +6,8 @@ public enum ErrorCode {
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "user_not_found", "USER_NOT_FOUND", "사용자를 찾을 수 없습니다."),
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "duplicate_email", "DUPLICATE_EMAIL", "이미 사용 중인 이메일입니다."),
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "bad_request", "BAD_REQUEST", "잘못된 요청입니다."),
-    INVALID_GIFTICON_STATE(HttpStatus.BAD_REQUEST, "bad_request", "BAD_REQUEST", "기프티콘 상태가 올바르지 않습니다.");
+    INVALID_GIFTICON_STATE(HttpStatus.BAD_REQUEST, "bad_request", "BAD_REQUEST", "기프티콘 상태가 올바르지 않습니다."),
+    BRAND_TITLE_NOT_MATCHED(HttpStatus.NOT_FOUND, "brand_title_not_matched", "BRAND_TITLE_NOT_MATCHED", "브랜드, 타이틀과 매치하는 정보를 찾을 수 없습니다.");
 
     public final HttpStatus httpStatus;
     public final String typeSlug;
