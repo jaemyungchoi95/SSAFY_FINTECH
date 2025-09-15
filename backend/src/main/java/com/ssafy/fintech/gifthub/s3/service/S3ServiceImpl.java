@@ -24,6 +24,7 @@ import java.util.UUID;
 public class S3ServiceImpl implements S3Service {
 
     private final AmazonS3Client amazonS3Client;
+    private static final long EXPIRATION_SIZE = 1000 * 60 * 5; // 5분
 
     @Value("${cloud.aws.s3.bucket}")
     private String bucket;
@@ -59,7 +60,7 @@ public class S3ServiceImpl implements S3Service {
         try {
             Date expiration = new Date();
             long expTimeMillis = expiration.getTime();
-            expTimeMillis += 1000 * 60 * 5; // 5분
+            expTimeMillis += EXPIRATION_SIZE;
             expiration.setTime(expTimeMillis);
             GeneratePresignedUrlRequest generatePresignedUrlRequest =
                     new GeneratePresignedUrlRequest(bucketName, objectKey)
