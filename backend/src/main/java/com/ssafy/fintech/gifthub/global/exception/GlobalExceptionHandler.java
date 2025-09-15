@@ -37,15 +37,16 @@ public class GlobalExceptionHandler {
         pd.setTitle(title);
         pd.setDetail(detail);
         pd.setInstance(URI.create(instance));
-        return pd; // 확장필드 없음 → 5필드만 출력
+        return pd;
     }
 
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<ProblemDetail> handleCustom(CustomException ex, HttpServletRequest req) {
         ErrorCode code = ex.getErrorCode();
+        String typeUrl = problemBaseUrl + code.typeSlug;
         ProblemDetail pd = problem(
                 code.httpStatus,
-                code.typeUrl(),
+                typeUrl,
                 code.title,
                 ex.getDetailOverride(),
                 req.getRequestURI()
@@ -60,10 +61,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleUnknown(Exception ex, HttpServletRequest req) {
         // 내부 로그는 남기되, 사용자 응답은 일반화
         org.slf4j.LoggerFactory.getLogger(getClass()).error("Unexpected error", ex);
+        String typeUrl = problemBaseUrl + "/internal_error";
+
 
         ProblemDetail pd = problem(
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                "https://api.example.com/problems/internal_error",
+                typeUrl,
                 "INTERNAL_ERROR",
                 "Unexpected server error",
                 req.getRequestURI()
