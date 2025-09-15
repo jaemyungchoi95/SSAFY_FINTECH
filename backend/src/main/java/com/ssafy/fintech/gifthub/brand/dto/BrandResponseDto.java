@@ -8,5 +8,14 @@ import lombok.Getter;
 public class BrandResponseDto {
     private Long id;
     private String name;
-    private String logoUrl;
+    private String presignedUrl;
+
+    public static BrandResponseDto create(Long id, String name, String presignedUrl) {
+        return BrandResponseDto
+                .builder()
+                .id(id)
+                .name(name)
+                .presignedUrl(presignedUrl)
+                .build();
+    }
 }
