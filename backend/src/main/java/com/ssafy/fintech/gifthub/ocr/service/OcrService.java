@@ -17,7 +17,6 @@ import java.io.IOException;
 import java.util.List;
 
 @Service
-@Transactional
 @RequiredArgsConstructor
 public class OcrService {
 
