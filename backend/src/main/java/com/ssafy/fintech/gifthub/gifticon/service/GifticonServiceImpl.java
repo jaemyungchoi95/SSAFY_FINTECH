@@ -43,23 +43,22 @@ public class GifticonServiceImpl implements GifticonService {
     @Override
     @Transactional
     public void saveGifticon(GifticonOcrDto ocrDto, Long userId, S3Image s3Image) {
-        Optional<Menu> menuOptional = menuRepository.findFirstByMenuNameAndBrandName(ocrDto.getTitle(), ocrDto.getBrand());
-        menuOptional.ifPresentOrElse(menu -> {
-            User user = userRepository.findById(userId).orElseThrow(() -> CustomException.of(ErrorCode.USER_NOT_FOUND));
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-            LocalDate expiresAt = LocalDate.parse(ocrDto.getExpiresAt(), formatter);
-            S3Image managedS3Image = s3ImageRepository.save(s3Image);
-            Gifticon gifticon = Gifticon.builder()
-                    .user(user)
-                    .status(GifticonStatus.AVAILABLE)
-                    .expiresAt(expiresAt)
-                    .menu(menu)
-                    .s3Image(managedS3Image)
-                    .build();
-            gifticonRepository.save(gifticon);
-        }, () -> {
-            throw CustomException.of(ErrorCode.BRAND_TITLE_NOT_MATCHED);
-        });
+        Menu menu = menuRepository.findFirstByMenuNameAndBrandName(ocrDto.getTitle(), ocrDto.getBrand())
+                .orElseThrow(() -> CustomException.of(ErrorCode.BRAND_TITLE_NOT_MATCHED));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> CustomException.of(ErrorCode.USER_NOT_FOUND));
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate expiresAt = LocalDate.parse(ocrDto.getExpiresAt(), formatter);
+        S3Image managedS3Image = s3ImageRepository.save(s3Image);
+        Gifticon gifticon = Gifticon.builder()
+                .user(user)
+                .status(GifticonStatus.AVAILABLE)
+                .expiresAt(expiresAt)
+                .menu(menu)
+                .s3Image(managedS3Image)
+                .build();
+        gifticonRepository.save(gifticon);
     }
 
     @Override
