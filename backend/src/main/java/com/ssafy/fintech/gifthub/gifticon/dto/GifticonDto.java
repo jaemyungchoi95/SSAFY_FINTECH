@@ -9,7 +9,7 @@ import java.time.LocalDate;
 @Getter
 @Builder
 public class GifticonDto {
-    private Long id;
+    private Long gifticonId;
     private Long postId;
     private String imageUrl;
     private String brand;
@@ -20,7 +20,7 @@ public class GifticonDto {
     public static GifticonDto from(GifticonQueryResultDto dto, String presignedUrl) {
         return GifticonDto
                 .builder()
-                .id(dto.getId())
+                .gifticonId(dto.getGifticonId())
                 .postId(dto.getPostId())
                 .imageUrl(presignedUrl)
                 .brand(dto.getBrand())

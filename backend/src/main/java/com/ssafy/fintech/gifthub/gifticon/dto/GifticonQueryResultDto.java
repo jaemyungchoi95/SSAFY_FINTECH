@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 @Getter
 public class GifticonQueryResultDto {
-    private final Long id;
+    private final Long gifticonId;
     private final Long postId;
     private final String bucket;
     private final String s3Key;
@@ -17,8 +17,8 @@ public class GifticonQueryResultDto {
     private final LocalDateTime createdAt;
 
     // Constructor for 'available' and 'used'
-    public GifticonQueryResultDto(Long id, String bucket, String s3Key, String brand, String title, LocalDate expiresAt) {
-        this.id = id;
+    public GifticonQueryResultDto(Long gifticonId, String bucket, String s3Key, String brand, String title, LocalDate expiresAt) {
+        this.gifticonId = gifticonId;
         this.bucket = bucket;
         this.s3Key = s3Key;
         this.brand = brand;
@@ -29,8 +29,8 @@ public class GifticonQueryResultDto {
     }
 
     // Constructor for 'for_sale'
-    public GifticonQueryResultDto(Long id, Long postId, String bucket, String s3Key, String brand, String title, LocalDate expiresAt, LocalDateTime createdAt) {
-        this.id = id;
+    public GifticonQueryResultDto(Long gifticonId, Long postId, String bucket, String s3Key, String brand, String title, LocalDate expiresAt, LocalDateTime createdAt) {
+        this.gifticonId = gifticonId;
         this.postId = postId;
         this.bucket = bucket;
         this.s3Key = s3Key;

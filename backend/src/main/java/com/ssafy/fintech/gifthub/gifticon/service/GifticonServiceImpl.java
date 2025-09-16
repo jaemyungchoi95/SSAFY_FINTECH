@@ -113,7 +113,7 @@ public class GifticonServiceImpl implements GifticonService {
         if (queryResults.size() == limit) {
             GifticonQueryResultDto lastItem = queryResults.get(queryResults.size() - 1);
             switch (status) {
-                case AVAILABLE, USED -> nextCursor = CursorTokenUtil.encodeExpiry(lastItem.getExpiresAt(), lastItem.getId());
+                case AVAILABLE, USED -> nextCursor = CursorTokenUtil.encodeExpiry(lastItem.getExpiresAt(), lastItem.getGifticonId());
                 case FOR_SALE -> nextCursor = CursorTokenUtil.encodeLatest(lastItem.getCreatedAt(), lastItem.getPostId());
             }
         }
