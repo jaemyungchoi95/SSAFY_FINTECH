@@ -3,8 +3,8 @@ package com.ssafy.fintech.gifthub.post.dto.response;
 import com.ssafy.fintech.gifthub.menu.entity.Menu;
 import com.ssafy.fintech.gifthub.post.entity.Post;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.List;
 
 /*
@@ -22,7 +22,7 @@ public record PostDetailResponseDto(
         boolean isActive,
         LocalDateTime createdAt,
         LocalDateTime modifiedAt,
-        Date expiresAt,
+        LocalDate expiresAt,
         int totalOfferedPrice,
         List<SimpleOfferResponseDto> offers // 가격제안 목록 (PENDING 상태만, 판매자에게만 제공)
 ) {

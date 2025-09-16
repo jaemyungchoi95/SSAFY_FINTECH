@@ -23,7 +23,7 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -139,8 +139,7 @@ public class PostServiceImpl implements PostService {
         if (payload == null) {
             return postRepository.findBySellerIdAndIsActiveTrueOrderByExpiresAtAsc(userId, pageable);
         }
-        Date expiresAt = Date.from(payload.k1AsDate().atStartOfDay()
-                .atZone(java.time.ZoneId.systemDefault()).toInstant());
+        LocalDate expiresAt = payload.k1AsDate();
         return postRepository.findBySellerIdWithCursorExpiry(
                 userId, expiresAt, payload.k2(), pageable);
     }
@@ -185,8 +184,7 @@ public class PostServiceImpl implements PostService {
         if (payload == null) {
             return postRepository.findByBrandIdAndIsActiveTrueOrderByExpiresAtAsc(brandId, pageable);
         }
-        Date expiresAt = Date.from(payload.k1AsDate().atStartOfDay()
-                .atZone(java.time.ZoneId.systemDefault()).toInstant());
+        LocalDate expiresAt = payload.k1AsDate();
         return postRepository.findByBrandIdWithCursorExpiry(
                 brandId, expiresAt, payload.k2(), pageable);
     }
@@ -261,8 +259,7 @@ public class PostServiceImpl implements PostService {
             case LATEST -> CursorTokenUtil.encodeLatest(lastPost.getCreatedAt(), lastPost.getId());
             case PRICE_ASC -> CursorTokenUtil.encodePrice(lastPost.getPrice(), lastPost.getId());
             case EXPIRY_ASC -> CursorTokenUtil.encodeExpiry(
-                    lastPost.getGifticon().getExpiresAt().toInstant()
-                            .atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    lastPost.getGifticon().getExpiresAt(),
                     lastPost.getId());
         };
     }
