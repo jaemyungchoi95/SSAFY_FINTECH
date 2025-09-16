@@ -1,47 +1,38 @@
 
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: gifthub-mysql
-    environment:
-      MYSQL_ROOT_PASSWORD: 2203
-      MYSQL_DATABASE: gifthub
-      MYSQL_CHARACTER_SET_SERVER: utf8mb4
-      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
-    ports:
-      - "3306:3306"
-    volumes:
-      - mysql_data:/var/lib/mysql
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
-    networks:
-      - gifthub-network
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p2203"]
-      interval: 5s
-      timeout: 3s
-      retries: 12
+#  mysql:
+#    image: mysql:8.0
+#    container_name: gifthub-mysql
+#    environment:
+#      MYSQL_ROOT_HOST: '%'
+#      MYSQL_ROOT_PASSWORD: 1234
+#      MYSQL_DATABASE: GiftHub
+#      TZ: Asia/Seoul
+#    ports:
+#      - "3307:3306"
+#    volumes:
+#      - mysql_data:/var/lib/mysql
+#    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+#    healthcheck:
+#      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p1234"]
+#      interval: 5s
+#      timeout: 3s
+#      retries: 12
 
   spring-app:
     build: .
     env_file:
       - .env
+      - .env.docker
     container_name: gifthub-spring
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/gifthub?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=Asia/Seoul&amp;characterEncoding=utf8
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: 2203
+      TZ: Asia/Seoul
     ports:
       - "8080:8080"
     depends_on:
       mysql:
         condition: service_healthy
-    networks:
-      - gifthub-network
     restart: unless-stopped
 
 volumes:
   mysql_data:
-
-networks:
-  gifthub-network:
-    driver: bridge
