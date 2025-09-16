@@ -51,3 +51,4 @@ target/
 README.md
 .gitignore
 .env
+.env.docker

@@ -10,7 +10,12 @@ public enum ErrorCode {
     BRAND_TITLE_NOT_MATCHED(HttpStatus.NOT_FOUND, "brand_title_not_matched", "BRAND_TITLE_NOT_MATCHED", "브랜드, 타이틀과 매치하는 정보를 찾을 수 없습니다."),
     S3_UPLOAD_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "s3_upload_error", "S3_UPLOAD_ERROR", "S3 업로드에 실패했습니다."),
     PRESIGNED_URL_GENERATION_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "presigned_url_generation_error", "PRESIGNED_URL_GENERATION_ERROR", "Presigned URL 생성 오류가 발생했습니다."),
-    GIFTICON_STATUS_CONVERT_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "gifticon_status_convert_error", "GIFTICON_STATUS_CONVERT_ERROR", "파라미터를 Gifticon 상태로 변경 중 오류가 발생했습니다.");
+    GIFTICON_STATUS_CONVERT_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "gifticon_status_convert_error", "GIFTICON_STATUS_CONVERT_ERROR", "파라미터를 Gifticon 상태로 변경 중 오류가 발생했습니다."),
+    GIFTICON_NOT_FOUND(HttpStatus.NOT_FOUND, "gifticon_not_found", "GIFTICON_NOT_FOUND", "기프티콘을 찾을 수 없습니다."),
+    UNAUTHORIZED(HttpStatus.FORBIDDEN, "unauthorized", "UNAUTHORIZED", "권한이 없습니다."),
+    GIFTICON_STATUS_UNAVAILABLE(HttpStatus.BAD_REQUEST, "gifticon_status_unavailable", "GIFTICON_STATUS_UNAVAILABLE", "기프티콘이 판매 가능한 상태가 아닙니다."),
+    POST_NOT_FOUND(HttpStatus.NOT_FOUND, "post_not_found", "POST_NOT_FOUND", "게시글을 찾을 수 없습니다."),
+    POST_NOT_ACTIVE(HttpStatus.BAD_REQUEST, "post_not_active", "POST_NOT_ACTIVE", "비활성화된 게시글입니다.");
 
     public final HttpStatus httpStatus;
     public final String typeSlug;
@@ -23,5 +28,8 @@ public enum ErrorCode {
         this.title = title;
         this.defaultDetail = defaultDetail;
     }
-    public String typeUrl() { return "https://api.example.com/problems/" + typeSlug; }
+
+    public String typeUrl() {
+        return "/problems/" + typeSlug;
+    }
 }

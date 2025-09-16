@@ -11,7 +11,7 @@ RUN chmod +x ./gradlew
 
 COPY src src
 
-RUN ./gradlew bootJar --no-daemon
+RUN ./gradlew bootJar
 
 EXPOSE 8080
 
