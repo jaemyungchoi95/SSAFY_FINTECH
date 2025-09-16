@@ -47,7 +47,6 @@ public class GifticonServiceImpl implements GifticonService {
         LocalDate localDate = LocalDate.parse(ocrDto.getExpiresAt(), formatter);
         Date expiresAt = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
 
-        // Save S3Image first to ensure it's managed
         S3Image managedS3Image = s3ImageRepository.save(s3Image);
 
         Gifticon gifticon = Gifticon.builder()
@@ -55,7 +54,7 @@ public class GifticonServiceImpl implements GifticonService {
                 .status(GifticonStatus.AVAILABLE)
                 .expiresAt(expiresAt)
                 .menu(menu)
-                .s3Image(managedS3Image) // Use the managed S3Image
+                .s3Image(managedS3Image)
                 .build();
 
         gifticonRepository.save(gifticon);
