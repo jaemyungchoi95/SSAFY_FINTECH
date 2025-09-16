@@ -26,7 +26,7 @@ services:
     container_name: gifthub-spring
     environment:
       TZ: Asia/Seoul
-      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3307/GiftHub
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/GiftHub
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
     ports:
