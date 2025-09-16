@@ -41,7 +41,7 @@ public class GifticonServiceImpl implements GifticonService {
     private final S3Service s3Service;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public void saveGifticon(GifticonOcrDto ocrDto, Long userId, S3Image s3Image) {
         Optional<Menu> menuOptional = menuRepository.findFirstByMenuNameAndBrandName(ocrDto.getTitle(), ocrDto.getBrand());
         menuOptional.ifPresentOrElse(menu -> {
