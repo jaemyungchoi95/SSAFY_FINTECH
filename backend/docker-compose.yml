@@ -1,4 +1,3 @@
-
 services:
 #  mysql:
 #    image: mysql:8.0
@@ -27,11 +26,16 @@ services:
     container_name: gifthub-spring
     environment:
       TZ: Asia/Seoul
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3307/GiftHub
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
     ports:
       - "8080:8080"
-    depends_on:
-      mysql:
-        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+#    depends_on:
+#      mysql:
+#        condition: service_healthy
     restart: unless-stopped
 
 volumes:
