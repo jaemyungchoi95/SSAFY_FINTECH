@@ -56,8 +56,9 @@ public class PostController {
 
     // 단일 거래글 조회 (상세 페이지)
     @GetMapping("/{postId}")
-    public ResponseEntity<ApiResponse<PostDetailResponseDto>> getPostDetail(@PathVariable Long postId) {
-        PostDetailResponseDto postDetail = postService.getPostDetail(postId);
+    public ResponseEntity<ApiResponse<PostDetailResponseDto>> getPostDetail(@UserId Long userId,
+                                                                            @PathVariable Long postId) {
+        PostDetailResponseDto postDetail = postService.getPostDetail(userId, postId);
         return ResponseEntity.ok(ApiResponse.ok(postDetail));
     }
 
