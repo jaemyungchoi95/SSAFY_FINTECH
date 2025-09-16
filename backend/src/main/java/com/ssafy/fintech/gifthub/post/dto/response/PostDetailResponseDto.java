@@ -5,6 +5,7 @@ import com.ssafy.fintech.gifthub.post.entity.Post;
 
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.List;
 
 /*
 // 상품 상세 페이지 responseDto
@@ -22,10 +23,14 @@ public record PostDetailResponseDto(
         LocalDateTime createdAt,
         LocalDateTime modifiedAt,
         Date expiresAt,
-        int totalOfferedPrice
-        // todo List<SimpleOfferResponseDto> offer // 가격제안. userId, username, offeredPrice
+        int totalOfferedPrice,
+        List<SimpleOfferResponseDto> offers // 가격제안 목록 (PENDING 상태만, 판매자에게만 제공)
 ) {
     public static PostDetailResponseDto from(Post post, int peopleCount) {
+        return from(post, peopleCount, null); // offers 없이 호출
+    }
+
+    public static PostDetailResponseDto from(Post post, int peopleCount, List<SimpleOfferResponseDto> offers) {
         Menu menu = post.getGifticon().getMenu();
         return new PostDetailResponseDto(
                 post.getId(),
@@ -39,6 +44,7 @@ public record PostDetailResponseDto(
                 post.getCreatedAt(),
                 post.getModifiedAt(),
                 post.getGifticon().getExpiresAt(),
-                post.getTotalOfferedPrice());
+                post.getTotalOfferedPrice(),
+                offers);
     }
 }

@@ -8,6 +8,7 @@ import java.util.Date;
 
 // 거래소 메인페이지 목록 조회용 responseDto
 public record SimplePostResponseDto(
+        long postId,
         String menuImageUrl,
         String menuName,
         String brandName,
@@ -20,6 +21,7 @@ public record SimplePostResponseDto(
         Menu menu = post.getGifticon().getMenu();
         Brand brand = menu.getBrand();
         return new SimplePostResponseDto(
+                post.getId(),
                 menu.getImage_url(),
                 menu.getName(),
                 brand.getName(),
