@@ -66,9 +66,9 @@ public class GifticonServiceImpl implements GifticonService {
 
     @Override
     public GifticonStatusCountResponseDto getGifticonCountsByStatus(@NotNull Long userId) {
-        Long availableCount = gifticonRepository.countByUser_IdAndStatus(userId, GifticonStatus.AVAILABLE);
-        Long forSaleCount = gifticonRepository.countByUser_IdAndStatus(userId, GifticonStatus.FOR_SALE);
-        Long usedCount = gifticonRepository.countByUser_IdAndStatus(userId, GifticonStatus.USED);
+        Long availableCount = gifticonRepository.countByUserIdAndStatus(userId, GifticonStatus.AVAILABLE);
+        Long forSaleCount = gifticonRepository.countByUserIdAndStatus(userId, GifticonStatus.FOR_SALE);
+        Long usedCount = gifticonRepository.countByUserIdAndStatus(userId, GifticonStatus.USED);
         return GifticonStatusCountResponseDto.create(availableCount, forSaleCount, usedCount);
     }
 

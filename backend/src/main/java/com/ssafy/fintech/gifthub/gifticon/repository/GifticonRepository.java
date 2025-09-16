@@ -16,7 +16,7 @@ import java.util.List;
 
 @Repository
 public interface GifticonRepository extends JpaRepository<Gifticon, Long> {
-    Long countByUser_IdAndStatus(Long userId, GifticonStatus status);
+    Long countByUserIdAndStatus(Long userId, GifticonStatus status);
 
     @Query("SELECT new com.ssafy.fintech.gifthub.gifticon.dto.GifticonQueryResultDto(g.id, i.bucket, i.s3Key, b.name, m.name, g.expiresAt) " +
             "FROM Gifticon g " +
