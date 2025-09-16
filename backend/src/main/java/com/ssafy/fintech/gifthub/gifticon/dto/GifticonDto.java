@@ -16,4 +16,16 @@ public class GifticonDto {
     private String title;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate expiresAt;
+
+    public static GifticonDto from(GifticonQueryResultDto dto, String presignedUrl) {
+        return GifticonDto
+                .builder()
+                .id(dto.getId())
+                .postId(dto.getPostId())
+                .imageUrl(presignedUrl)
+                .brand(dto.getBrand())
+                .title(dto.getTitle())
+                .expiresAt(dto.getExpiresAt())
+                .build();
+    }
 }

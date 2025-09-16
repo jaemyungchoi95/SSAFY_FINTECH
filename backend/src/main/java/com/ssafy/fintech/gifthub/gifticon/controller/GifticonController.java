@@ -1,9 +1,12 @@
 package com.ssafy.fintech.gifthub.gifticon.controller;
 
+import com.ssafy.fintech.gifthub.gifticon.dto.GifticonDto;
 import com.ssafy.fintech.gifthub.gifticon.dto.GifticonStatusCountResponseDto;
+import com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus;
 import com.ssafy.fintech.gifthub.gifticon.service.GifticonService;
 import com.ssafy.fintech.gifthub.global.annotation.UserId;
 import com.ssafy.fintech.gifthub.global.common.ApiResponse;
+import com.ssafy.fintech.gifthub.global.common.SliceResponseDto;
 import com.ssafy.fintech.gifthub.ocr.service.OcrService;
 import com.ssafy.fintech.gifthub.s3.dto.S3UploadDto;
 import com.ssafy.fintech.gifthub.s3.service.S3Service;
@@ -12,12 +15,8 @@ import com.ssafy.fintech.gifthub.s3image.service.S3ImageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Mono;
 
@@ -55,5 +54,16 @@ public class GifticonController {
     public ResponseEntity<ApiResponse<GifticonStatusCountResponseDto>> getGifticonCountsByStatus(@UserId Long userId) {
         GifticonStatusCountResponseDto gifticonStatusCountResponseDto = gifticonService.getGifticonCountsByStatus(userId);
         return ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "기프티콘 상태별 개수 조회 성공", gifticonStatusCountResponseDto));
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<SliceResponseDto<GifticonDto>>> getGifticons(
+            @UserId Long userId,
+            @RequestParam(name = "status") String statusString,
+            @RequestParam(name = "cursor", required = false) String cursor,
+            @RequestParam(name = "limit", required = false, defaultValue = "10") int limit) {
+        GifticonStatus status = GifticonStatus.from(statusString);
+        SliceResponseDto<GifticonDto> sliceResponseDto = gifticonService.getGifticons(userId, cursor, limit, status);
+        return ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "기프티콘 목록 조회에 성공하였습니다.", sliceResponseDto));
     }
 }
