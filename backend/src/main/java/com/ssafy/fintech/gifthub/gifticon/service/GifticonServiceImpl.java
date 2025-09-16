@@ -19,11 +19,11 @@ import com.ssafy.fintech.gifthub.s3image.repository.S3ImageRepository;
 import com.ssafy.fintech.gifthub.user.entity.User;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
 import jakarta.annotation.Nullable;
-import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -43,7 +43,7 @@ public class GifticonServiceImpl implements GifticonService {
     private final S3Service s3Service;
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public void saveGifticon(GifticonOcrDto ocrDto, Long userId, S3Image s3Image) {
         Optional<Menu> menuOptional = menuRepository.findFirstByMenuNameAndBrandName(ocrDto.getTitle(), ocrDto.getBrand());
         menuOptional.ifPresentOrElse(menu -> {
@@ -73,7 +73,7 @@ public class GifticonServiceImpl implements GifticonService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public SliceResponseDto<GifticonDto> getGifticons(
             Long userId,
             @Nullable String cursor,
