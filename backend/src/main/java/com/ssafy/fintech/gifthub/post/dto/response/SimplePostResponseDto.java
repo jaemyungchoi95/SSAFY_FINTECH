@@ -17,12 +17,12 @@ public record SimplePostResponseDto(
         LocalDate expiresAt,
         long sellerUserId
 ) {
-    public static SimplePostResponseDto from(Post post) {
+    public static SimplePostResponseDto of(Post post, String menuImageUrl) {
         Menu menu = post.getGifticon().getMenu();
         Brand brand = menu.getBrand();
         return new SimplePostResponseDto(
                 post.getId(),
-                menu.getImage_url(),
+                menuImageUrl,
                 menu.getName(),
                 brand.getName(),
                 menu.getPrice(),

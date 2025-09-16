@@ -13,6 +13,8 @@ import com.ssafy.fintech.gifthub.global.common.SliceResponseDto;
 import com.ssafy.fintech.gifthub.post.dto.response.SimplePostResponseDto;
 import com.ssafy.fintech.gifthub.post.entity.Post;
 import com.ssafy.fintech.gifthub.post.repository.PostRepository;
+import com.ssafy.fintech.gifthub.s3.service.S3Service;
+import com.ssafy.fintech.gifthub.s3image.entity.S3Image;
 import com.ssafy.fintech.gifthub.user.entity.User;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +38,7 @@ public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final UserRepository userRepository;
     private final GifticonRepository gifticonRepository;
+    private final S3Service s3Service;
     // todo Offer 도메인 개발되고 주석풀기 private final OfferRepository offerRepository;
 
     @Transactional
@@ -68,7 +71,9 @@ public class PostServiceImpl implements PostService {
         int cnt = peopleCount();
 
         // responseDto로 변환 후 리턴
-        return PostDetailResponseDto.from(post, cnt);
+        S3Image s3Image = post.getGifticon().getS3Image();
+        String menuImageUrl = s3Service.getPresignedUrl(s3Image.getBucket(), s3Image.getS3Key());
+        return PostDetailResponseDto.of(post, cnt, menuImageUrl);
     }
 
     // todo: 상세페이지 조회 중인 사람 추적 기능 구현
@@ -202,6 +207,9 @@ public class PostServiceImpl implements PostService {
         // todo: 상세페이지 조회 중인 사람 추적 기능 구현
         int peopleCount = peopleCount();
 
+        S3Image s3Image = post.getGifticon().getS3Image();
+        String menuImageUrl = s3Service.getPresignedUrl(s3Image.getBucket(), s3Image.getS3Key());
+
         // 만약 토큰이 존재하고, 판매자와 거래글 작성자가 일치할 경우 offer[]의 값을 넣어줌.
         if (userId != null && userId.equals(post.getSeller().getId())) {
             // todo Offer 도메인 개발되고 주석풀기
@@ -210,10 +218,10 @@ public class PostServiceImpl implements PostService {
 //                    .stream()
 //                    .map(SimpleOfferResponseDto::from)
 //                    .toList();
-//            return PostDetailResponseDto.from(post, peopleCount, offers);
+//            return PostDetailResponseDto.of(post, peopleCount, menuImageUrl, offers);
         }
 
-        return PostDetailResponseDto.from(post, peopleCount);
+        return PostDetailResponseDto.of(post, peopleCount, menuImageUrl);
     }
 
     @Transactional
@@ -238,13 +246,19 @@ public class PostServiceImpl implements PostService {
         // todo: 상세페이지 조회 중인 사람 추적 기능 구현
         int peopleCount = peopleCount();
 
-        return PostDetailResponseDto.from(post, peopleCount);
+        S3Image s3Image = post.getGifticon().getS3Image();
+        String menuImageUrl = s3Service.getPresignedUrl(s3Image.getBucket(), s3Image.getS3Key());
+        return PostDetailResponseDto.of(post, peopleCount, menuImageUrl);
     }
 
     // 공통 DTO 변환 로직
     private List<SimplePostResponseDto> convertToSimplePostDtos(Slice<Post> slice) {
         return slice.getContent().stream()
-                .map(SimplePostResponseDto::from)
+                .map(post -> {
+                    S3Image s3Image = post.getGifticon().getS3Image();
+                    String menuImageUrl = s3Service.getPresignedUrl(s3Image.getBucket(), s3Image.getS3Key());
+                    return SimplePostResponseDto.of(post, menuImageUrl);
+                })
                 .toList();
     }
 
