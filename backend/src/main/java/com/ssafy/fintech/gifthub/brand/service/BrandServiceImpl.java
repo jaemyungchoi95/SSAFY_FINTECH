@@ -12,13 +12,13 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class BrandServiceImpl implements BrandService {
 
     private final BrandRepository brandRepository;
     private final S3Service s3Service;
 
     @Override
+    @Transactional(readOnly = true)
     public List<BrandResponseDto> getBrands() {
         return brandRepository.findAll().stream()
                 .map(brand -> {

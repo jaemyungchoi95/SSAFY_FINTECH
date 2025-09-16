@@ -5,7 +5,6 @@ import com.ssafy.fintech.gifthub.global.util.Base64Encoder;
 import com.ssafy.fintech.gifthub.ocr.dto.GifticonOcrDto;
 import com.ssafy.fintech.gifthub.ocr.dto.OcrRequestDto;
 import com.ssafy.fintech.gifthub.ocr.dto.OcrResponseDto;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
