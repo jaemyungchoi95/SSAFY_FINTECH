@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 @Slf4j
 @RestController
@@ -34,7 +35,7 @@ public class GifticonController {
     @PostMapping
     public Mono<ResponseEntity<ApiResponse<Void>>> registerGifticon(@UserId Long userId, @RequestPart("file") MultipartFile file) {
         return ocrService.extractGifticonInfo(file) // 기프티콘 정보 추출
-            .flatMap(ocrDto -> {
+            .flatMap(ocrDto -> Mono.fromCallable(() -> {
                 log.info("기프티콘 추출 정보: {}", ocrDto);
 
                 // S3에 이미지 업로드
@@ -46,8 +47,9 @@ public class GifticonController {
 
                 // Gifticon 저장
                 gifticonService.saveGifticon(ocrDto, userId, s3Image);
-                return Mono.empty();
-            }).thenReturn(ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "기프티콘 등록에 성공하였습니다.", null)));
+                return s3Info;
+            }).subscribeOn(Schedulers.boundedElastic()))
+            .thenReturn(ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "기프티콘 등록에 성공하였습니다.", null)));
     }
 
     @GetMapping("/count")
