@@ -10,8 +10,8 @@ import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
 
 public interface GifticonService {
-    void saveGifticon(GifticonOcrDto ocrDto, Long userId, S3Image s3Image);
-    GifticonStatusCountResponseDto getGifticonCountsByStatus(Long userId);
+    void saveGifticon(@NotNull GifticonOcrDto ocrDto, @NotNull Long userId, @NotNull S3Image s3Image);
+    GifticonStatusCountResponseDto getGifticonCountsByStatus(@NotNull Long userId);
     SliceResponseDto<GifticonDto> getGifticons(Long userId, @Nullable String cursor, @NotNull int limit, @NotNull GifticonStatus status);
 }
 
