@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Mono;
 
@@ -32,7 +33,7 @@ public class GifticonController {
     private final GifticonService gifticonService;
 
     @PostMapping
-    public Mono<ApiResponse<Void>> registerGifticon(@UserId Long userId, @RequestPart("file") MultipartFile file) {
+    public Mono<ResponseEntity<ApiResponse<Void>>> registerGifticon(@UserId Long userId, @RequestPart("file") MultipartFile file) {
         return ocrService.extractGifticonInfo(file) // 기프티콘 정보 추출
             .flatMap(ocrDto -> {
                 log.info("기프티콘 추출 정보: {}", ocrDto);
@@ -47,12 +48,12 @@ public class GifticonController {
                 // Gifticon 저장
                 gifticonService.saveGifticon(ocrDto, userId, s3Image);
                 return Mono.empty();
-            }).thenReturn(ApiResponse.of(HttpStatus.OK, "기프티콘 등록에 성공하였습니다.", null));
+            }).thenReturn(ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "기프티콘 등록에 성공하였습니다.", null)));
     }
 
     @GetMapping("/count")
-    public ApiResponse<GifticonStatusCountResponseDto> getGifticonCountsByStatus(@UserId Long userId) {
+    public ResponseEntity<ApiResponse<GifticonStatusCountResponseDto>> getGifticonCountsByStatus(@UserId Long userId) {
         GifticonStatusCountResponseDto gifticonStatusCountResponseDto = gifticonService.getGifticonCountsByStatus(userId);
-        return ApiResponse.of(HttpStatus.OK, "기프티콘 상태별 개수 조회 성공", gifticonStatusCountResponseDto);
+        return ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "기프티콘 상태별 개수 조회 성공", gifticonStatusCountResponseDto));
     }
 }
