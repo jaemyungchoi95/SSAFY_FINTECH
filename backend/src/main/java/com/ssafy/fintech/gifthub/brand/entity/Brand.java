@@ -1,5 +1,6 @@
 package com.ssafy.fintech.gifthub.brand.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ssafy.fintech.gifthub.menu.entity.Menu;
 import jakarta.persistence.*;
 import lombok.*;
@@ -25,8 +26,8 @@ public class Brand {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false)
-    private String logo_url;
+    @Column(name = "logo_url", nullable = false)
+    private String logoUrl;
 
     @OneToMany(mappedBy = "brand", cascade = CascadeType.ALL)
     private List<Menu> menus = new ArrayList<>();

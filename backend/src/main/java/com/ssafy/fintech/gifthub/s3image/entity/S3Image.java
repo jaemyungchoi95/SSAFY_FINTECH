@@ -33,4 +33,11 @@ public class S3Image {
     @CreatedDate
     @Column(name = "uploaded_at", nullable = false, updatable = false)
     private LocalDateTime uploadedAt;
+
+    public static S3Image create(String bucket, String s3Key) {
+        return S3Image.builder()
+                .bucket(bucket)
+                .s3Key(s3Key)
+                .build();
+    }
 }

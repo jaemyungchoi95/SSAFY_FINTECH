@@ -1,15 +1,15 @@
-package com.ssafy.fintech.gifthub.global.api;
+package com.ssafy.fintech.gifthub.global.common;
 
 import org.springframework.http.HttpStatus;
 
 /** 성공 응답 전용. 실패는 ProblemDetail 사용. */
 public record ApiResponse<T>(
-        int status,     // 200, 201 ...
-        String message, // "OK", "CREATED" ...
+        String status,     //"OK" ...
+        String message, // "...에 성공하였습니다." ...
         T data          // 본문
 ) {
     public static <T> ApiResponse<T> of(HttpStatus status, String message, T data) {
-        return new ApiResponse<>(status.value(), message, data);
+        return new ApiResponse<>(status.name(), message, data);
     }
     public static <T> ApiResponse<T> ok(T data) {
         return of(HttpStatus.OK, "OK", data);

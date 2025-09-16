@@ -1,0 +1,144 @@
+package com.ssafy.fintech.gifthub.post.repository;
+
+import com.ssafy.fintech.gifthub.post.entity.Post;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDateTime;
+import java.util.Date;
+
+public interface PostRepository extends JpaRepository<Post, Long> {
+
+    // 전체 조회 - 최신순 (첫 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "WHERE p.isActive = true " +
+            "ORDER BY p.createdAt DESC, p.id DESC"
+    )
+    Slice<Post> findByIsActiveTrueOrderByCreatedAtDesc(Pageable pageable);
+
+    // 전체 조회 - 최신순 (cursor 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "WHERE p.isActive = true " +
+            "AND (p.createdAt < :createdAt OR (p.createdAt = :createdAt AND p.id < :id)) " +
+            "ORDER BY p.createdAt DESC, p.id DESC"
+    )
+    Slice<Post> findByIsActiveTrueWithCursorLatest(@Param("createdAt") LocalDateTime createdAt, @Param("id") Long id, Pageable pageable);
+
+    // 브랜드별 조회 - 최신순 (첫 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "JOIN p.gifticon g " +
+            "JOIN g.menu m " +
+            "WHERE p.isActive = true AND m.brand.id = :brandId " +
+            "ORDER BY p.createdAt DESC, p.id DESC"
+    )
+    Slice<Post> findByBrandIdAndIsActiveTrueOrderByCreatedAtDesc(@Param("brandId") Long brandId, Pageable pageable);
+
+    // 브랜드별 조회 - 최신순 (cursor 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "JOIN p.gifticon g " +
+            "JOIN g.menu m " +
+            "WHERE p.isActive = true AND m.brand.id = :brandId " +
+            "AND (p.createdAt < :createdAt OR (p.createdAt = :createdAt AND p.id < :id)) " +
+            "ORDER BY p.createdAt DESC, p.id DESC"
+    )
+    Slice<Post> findByBrandIdWithCursorLatest(@Param("brandId") Long brandId, @Param("createdAt") LocalDateTime createdAt, @Param("id") Long id, Pageable pageable);
+
+    // 브랜드별 조회 - 가격순 (첫 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "JOIN p.gifticon g " +
+            "JOIN g.menu m " +
+            "WHERE p.isActive = true AND m.brand.id = :brandId " +
+            "ORDER BY p.price ASC, p.id ASC"
+    )
+    Slice<Post> findByBrandIdAndIsActiveTrueOrderByPriceAsc(@Param("brandId") Long brandId, Pageable pageable);
+
+    // 브랜드별 조회 - 가격순 (cursor 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "JOIN p.gifticon g " +
+            "JOIN g.menu m " +
+            "WHERE p.isActive = true AND m.brand.id = :brandId " +
+            "AND (p.price > :price OR (p.price = :price AND p.id > :id)) " +
+            "ORDER BY p.price ASC, p.id ASC"
+    )
+    Slice<Post> findByBrandIdWithCursorPrice(@Param("brandId") Long brandId, @Param("price") int price, @Param("id") Long id, Pageable pageable);
+
+    // 브랜드별 조회 - 유효기간순 (첫 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "JOIN p.gifticon g " +
+            "JOIN g.menu m " +
+            "WHERE p.isActive = true AND m.brand.id = :brandId " +
+            "ORDER BY g.expiresAt ASC, p.id ASC"
+    )
+    Slice<Post> findByBrandIdAndIsActiveTrueOrderByExpiresAtAsc(@Param("brandId") Long brandId, Pageable pageable);
+
+    // 브랜드별 조회 - 유효기간순 (cursor 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "JOIN p.gifticon g " +
+            "JOIN g.menu m WHERE p.isActive = true AND m.brand.id = :brandId AND (g.expiresAt > :expiresAt OR (g.expiresAt = :expiresAt AND p.id > :id)) ORDER BY g.expiresAt ASC, p.id ASC")
+    Slice<Post> findByBrandIdWithCursorExpiry(@Param("brandId") Long brandId, @Param("expiresAt") Date expiresAt, @Param("id") Long id, Pageable pageable);
+
+    // 사용자별 조회 - 최신순 (첫 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "WHERE p.isActive = true AND p.seller.id = :sellerId " +
+            "ORDER BY p.createdAt DESC, p.id DESC"
+    )
+    Slice<Post> findBySellerIdAndIsActiveTrueOrderByCreatedAtDesc(@Param("sellerId") Long sellerId, Pageable pageable);
+
+    // 사용자별 조회 - 최신순 (cursor 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "WHERE p.isActive = true AND p.seller.id = :sellerId " +
+            "AND (p.createdAt < :createdAt OR (p.createdAt = :createdAt AND p.id < :id)) " +
+            "ORDER BY p.createdAt DESC, p.id DESC"
+    )
+    Slice<Post> findBySellerIdWithCursorLatest(@Param("sellerId") Long sellerId, @Param("createdAt") LocalDateTime createdAt, @Param("id") Long id, Pageable pageable);
+
+    // 사용자별 조회 - 가격순 (첫 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "WHERE p.isActive = true AND p.seller.id = :sellerId " +
+            "ORDER BY p.price ASC, p.id ASC"
+    )
+    Slice<Post> findBySellerIdAndIsActiveTrueOrderByPriceAsc(@Param("sellerId") Long sellerId, Pageable pageable);
+
+    // 사용자별 조회 - 가격순 (cursor 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "WHERE p.isActive = true AND p.seller.id = :sellerId " +
+            "AND (p.price > :price OR (p.price = :price AND p.id > :id)) " +
+            "ORDER BY p.price ASC, p.id ASC"
+    )
+    Slice<Post> findBySellerIdWithCursorPrice(@Param("sellerId") Long sellerId, @Param("price") int price, @Param("id") Long id, Pageable pageable);
+
+    // 사용자별 조회 - 유효기간순 (첫 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "JOIN p.gifticon g " +
+            "WHERE p.isActive = true AND p.seller.id = :sellerId " +
+            "ORDER BY g.expiresAt ASC, p.id ASC"
+    )
+    Slice<Post> findBySellerIdAndIsActiveTrueOrderByExpiresAtAsc(@Param("sellerId") Long sellerId, Pageable pageable);
+
+    // 사용자별 조회 - 유효기간순 (cursor 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "JOIN p.gifticon g " +
+            "WHERE p.isActive = true AND p.seller.id = :sellerId " +
+            "AND (g.expiresAt > :expiresAt OR (g.expiresAt = :expiresAt AND p.id > :id)) " +
+            "ORDER BY g.expiresAt ASC, p.id ASC"
+    )
+    Slice<Post> findBySellerIdWithCursorExpiry(@Param("sellerId") Long sellerId, @Param("expiresAt") Date expiresAt, @Param("id") Long id, Pageable pageable);
+
+}
