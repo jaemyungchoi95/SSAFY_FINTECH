@@ -10,8 +10,8 @@ import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Entity
 @Getter
@@ -43,7 +43,7 @@ public class Gifticon {
     private LocalDateTime createdAt;
 
     @Column(nullable = false, updatable = false)
-    private Date expiresAt;
+    private LocalDate expiresAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "menu_id")
