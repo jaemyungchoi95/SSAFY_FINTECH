@@ -41,7 +41,7 @@ public class GifticonServiceImpl implements GifticonService {
         }
 
         Menu menu = menuOptional.get();
-        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+        User user = userRepository.findById(userId).orElseThrow(() -> CustomException.of(ErrorCode.USER_NOT_FOUND));
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         LocalDate localDate = LocalDate.parse(ocrDto.getExpiresAt(), formatter);
