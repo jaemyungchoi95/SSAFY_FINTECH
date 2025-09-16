@@ -18,8 +18,6 @@ import com.ssafy.fintech.gifthub.s3image.entity.S3Image;
 import com.ssafy.fintech.gifthub.s3image.repository.S3ImageRepository;
 import com.ssafy.fintech.gifthub.user.entity.User;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
-import jakarta.annotation.Nullable;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -65,7 +63,7 @@ public class GifticonServiceImpl implements GifticonService {
     }
 
     @Override
-    public GifticonStatusCountResponseDto getGifticonCountsByStatus(@NotNull Long userId) {
+    public GifticonStatusCountResponseDto getGifticonCountsByStatus(Long userId) {
         Long availableCount = gifticonRepository.countByUserIdAndStatus(userId, GifticonStatus.AVAILABLE);
         Long forSaleCount = gifticonRepository.countByUserIdAndStatus(userId, GifticonStatus.FOR_SALE);
         Long usedCount = gifticonRepository.countByUserIdAndStatus(userId, GifticonStatus.USED);
@@ -76,9 +74,9 @@ public class GifticonServiceImpl implements GifticonService {
     @Transactional(readOnly = true)
     public SliceResponseDto<GifticonDto> getGifticons(
             Long userId,
-            @Nullable String cursor,
-            @NotNull int limit,
-            @NotNull GifticonStatus status
+            String cursor,
+            int limit,
+            GifticonStatus status
     ) {
         CursorTokenUtil.Payload payload = CursorTokenUtil.decodeOrNull(cursor);
         List<GifticonQueryResultDto> queryResults;

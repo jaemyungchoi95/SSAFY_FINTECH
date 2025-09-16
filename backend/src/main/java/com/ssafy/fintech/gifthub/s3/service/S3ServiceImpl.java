@@ -8,7 +8,6 @@ import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.s3.dto.S3UploadDto;
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -34,7 +33,7 @@ public class S3ServiceImpl implements S3Service {
 
     @Override
     @Transactional
-    public S3UploadDto upload(@NotNull MultipartFile multipartFile, @NotNull String dirName) {
+    public S3UploadDto upload(MultipartFile multipartFile, String dirName) {
         String s3Key = dirName + "/" + UUID.randomUUID() + "-" + multipartFile.getOriginalFilename();
 
         ObjectMetadata metadata = new ObjectMetadata();
