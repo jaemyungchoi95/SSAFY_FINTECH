@@ -28,11 +28,9 @@ public class RedisServiceImpl implements RedisService {
     @Override
     public void addPriceInfo(String brand, String menu, int additionalPrice) {
         LocalDate today = LocalDate.now();
-        PriceInfo priceInfo = getPriceInfo(brand, menu, today);
-        if (priceInfo == null) {
-            priceInfo = PriceInfo.create();
-            savePriceInfo(brand, menu, today, priceInfo);
-        }
+        PriceInfo priceInfo = Optional
+                .ofNullable(getPriceInfo(brand, menu, today))
+                .orElseGet(PriceInfo::create);
         priceInfo.addPrice(additionalPrice);
         savePriceInfo(brand, menu, today, priceInfo);
     }
