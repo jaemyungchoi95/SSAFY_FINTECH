@@ -47,7 +47,9 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
                 .queryParam("accessToken", accessToken)
                 .queryParam("userId", user.getId())
                 .queryParam("userName", user.getName())
-                .build().toUriString();
+                .build()
+                .encode()
+                .toUriString();
 
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }
