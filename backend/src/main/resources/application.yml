@@ -81,3 +81,7 @@ cloud:
       auto: false
     stack:
       auto: false
+
+firebase:
+  key:
+    b64: ${FIREBASE_KEY_B64}
