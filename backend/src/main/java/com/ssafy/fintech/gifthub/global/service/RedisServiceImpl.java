@@ -1,6 +1,8 @@
 package com.ssafy.fintech.gifthub.global.service;
 
 import com.ssafy.fintech.gifthub.global.dto.PriceInfo;
+import com.ssafy.fintech.gifthub.global.exception.CustomException;
+import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
@@ -8,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -16,16 +19,25 @@ public class RedisServiceImpl implements RedisService {
     private final RedisTemplate<String, Object> redisTemplate;
 
     @Override
-    public void savePriceInfo(LocalDate date, PriceInfo priceInfo) {
+    public void savePriceInfo(String brand, String menu, LocalDate date, PriceInfo priceInfo) {
         ValueOperations<String, Object> valueOperations = redisTemplate.opsForValue();
-        String key = "today_price_info:" + date.format(DateTimeFormatter.ISO_LOCAL_DATE);
+        String key = "price:" + brand + ":" + menu + ":" + date.format(DateTimeFormatter.ISO_LOCAL_DATE);
         valueOperations.set(key, priceInfo);
     }
 
     @Override
-    public PriceInfo getPriceInfo(LocalDate date) {
+    public PriceInfo getPriceInfo(String brand, String menu, LocalDate date) {
         ValueOperations<String, Object> valueOperations = redisTemplate.opsForValue();
-        String key = "today_price_info:" + date.format(DateTimeFormatter.ISO_LOCAL_DATE);
+        String key = "price:" + brand + ":" + menu + ":" + date.format(DateTimeFormatter.ISO_LOCAL_DATE);
         return (PriceInfo) valueOperations.get(key);
+    }
+
+    @Override
+    public void addPriceInfo(String brand, String menu, int additionalPrice) {
+        LocalDate today = LocalDate.now();
+        PriceInfo priceInfo = Optional.ofNullable(getPriceInfo(brand, menu, today))
+            .orElseThrow(() -> CustomException.of(ErrorCode.REDIS_KEY_NOT_FOUND));
+        priceInfo.addPrice(additionalPrice);
+        savePriceInfo(brand, menu, today, priceInfo);
     }
 }
