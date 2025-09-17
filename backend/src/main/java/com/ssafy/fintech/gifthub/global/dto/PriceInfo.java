@@ -1,6 +1,16 @@
 package com.ssafy.fintech.gifthub.global.dto;
 
-public record PriceInfo (
-    int totalPrice,
-    int tradeCount
-){}
+import lombok.Getter;
+
+@Getter
+public class PriceInfo {
+
+    private int totalPrice;
+    private int tradeCount;
+
+    public void addPrice(int price) {
+        totalPrice += price;
+        tradeCount++;
+    }
+
+}
