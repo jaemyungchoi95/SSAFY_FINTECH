@@ -24,6 +24,12 @@ spring:
           time_zone: Asia/Seoul
     database-platform: org.hibernate.dialect.MySQL8Dialect
 
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
   security:
     oauth2:
       client:
