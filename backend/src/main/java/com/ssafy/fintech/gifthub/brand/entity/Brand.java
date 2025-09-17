@@ -2,6 +2,7 @@ package com.ssafy.fintech.gifthub.brand.entity;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ssafy.fintech.gifthub.menu.entity.Menu;
+import com.ssafy.fintech.gifthub.s3image.entity.S3Image;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -26,10 +27,10 @@ public class Brand {
     @Column(nullable = false)
     private String name;
 
-    @Column(name = "logo_url", nullable = false)
-    private String logoUrl;
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "s3_image_id")
+    private S3Image s3Image;
 
     @OneToMany(mappedBy = "brand", cascade = CascadeType.ALL)
     private List<Menu> menus = new ArrayList<>();
 }
-
