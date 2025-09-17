@@ -19,13 +19,6 @@ public class RedisServiceImpl implements RedisService {
     private final RedisTemplate<String, Object> redisTemplate;
 
     @Override
-    public void savePriceInfo(String brand, String menu, LocalDate date, PriceInfo priceInfo) {
-        ValueOperations<String, Object> valueOperations = redisTemplate.opsForValue();
-        String key = "price:" + brand + ":" + menu + ":" + date.format(DateTimeFormatter.ISO_LOCAL_DATE);
-        valueOperations.set(key, priceInfo);
-    }
-
-    @Override
     public PriceInfo getPriceInfo(String brand, String menu, LocalDate date) {
         ValueOperations<String, Object> valueOperations = redisTemplate.opsForValue();
         String key = "price:" + brand + ":" + menu + ":" + date.format(DateTimeFormatter.ISO_LOCAL_DATE);
@@ -35,9 +28,18 @@ public class RedisServiceImpl implements RedisService {
     @Override
     public void addPriceInfo(String brand, String menu, int additionalPrice) {
         LocalDate today = LocalDate.now();
-        PriceInfo priceInfo = Optional.ofNullable(getPriceInfo(brand, menu, today))
-            .orElseThrow(() -> CustomException.of(ErrorCode.REDIS_KEY_NOT_FOUND));
+        PriceInfo priceInfo = getPriceInfo(brand, menu, today);
+        if (priceInfo == null) {
+            priceInfo = PriceInfo.create();
+            savePriceInfo(brand, menu, today, priceInfo);
+        }
         priceInfo.addPrice(additionalPrice);
         savePriceInfo(brand, menu, today, priceInfo);
+    }
+
+    private void savePriceInfo(String brand, String menu, LocalDate date, PriceInfo priceInfo) {
+        ValueOperations<String, Object> valueOperations = redisTemplate.opsForValue();
+        String key = "price:" + brand + ":" + menu + ":" + date.format(DateTimeFormatter.ISO_LOCAL_DATE);
+        valueOperations.set(key, priceInfo);
     }
 }
