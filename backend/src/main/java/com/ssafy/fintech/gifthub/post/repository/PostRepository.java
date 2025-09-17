@@ -7,8 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 public interface PostRepository extends JpaRepository<Post, Long> {
 
@@ -86,7 +86,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             "FROM Post p " +
             "JOIN p.gifticon g " +
             "JOIN g.menu m WHERE p.isActive = true AND m.brand.id = :brandId AND (g.expiresAt > :expiresAt OR (g.expiresAt = :expiresAt AND p.id > :id)) ORDER BY g.expiresAt ASC, p.id ASC")
-    Slice<Post> findByBrandIdWithCursorExpiry(@Param("brandId") Long brandId, @Param("expiresAt") Date expiresAt, @Param("id") Long id, Pageable pageable);
+    Slice<Post> findByBrandIdWithCursorExpiry(@Param("brandId") Long brandId, @Param("expiresAt") LocalDate expiresAt, @Param("id") Long id, Pageable pageable);
 
     // 사용자별 조회 - 최신순 (첫 페이지)
     @Query("SELECT p " +
@@ -139,6 +139,6 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             "AND (g.expiresAt > :expiresAt OR (g.expiresAt = :expiresAt AND p.id > :id)) " +
             "ORDER BY g.expiresAt ASC, p.id ASC"
     )
-    Slice<Post> findBySellerIdWithCursorExpiry(@Param("sellerId") Long sellerId, @Param("expiresAt") Date expiresAt, @Param("id") Long id, Pageable pageable);
+    Slice<Post> findBySellerIdWithCursorExpiry(@Param("sellerId") Long sellerId, @Param("expiresAt") LocalDate expiresAt, @Param("id") Long id, Pageable pageable);
 
 }

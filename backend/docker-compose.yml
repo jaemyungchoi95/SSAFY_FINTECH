@@ -1,22 +1,38 @@
 services:
-#  mysql:
-#    image: mysql:8.0
-#    container_name: gifthub-mysql
-#    environment:
-#      MYSQL_ROOT_HOST: '%'
-#      MYSQL_ROOT_PASSWORD: 1234
-#      MYSQL_DATABASE: GiftHub
-#      TZ: Asia/Seoul
-#    ports:
-#      - "3307:3306"
-#    volumes:
-#      - mysql_data:/var/lib/mysql
-#    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
-#    healthcheck:
-#      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p1234"]
-#      interval: 5s
-#      timeout: 3s
-#      retries: 12
+  mysql:
+    image: mysql:8.0
+    container_name: gifthub-mysql
+    environment:
+      MYSQL_ROOT_HOST: '%'
+      MYSQL_ROOT_PASSWORD: 1234
+      MYSQL_DATABASE: GiftHub
+      TZ: Asia/Seoul
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p1234"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    container_name: gifthub-redis
+    environment:
+      TZ: Asia/Seoul
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --requirepass 4321
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "4321", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
   spring-app:
     build: .
@@ -26,17 +42,15 @@ services:
     container_name: gifthub-spring
     environment:
       TZ: Asia/Seoul
-      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3307/GiftHub
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: root
     ports:
       - "8080:8080"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-#    depends_on:
-#      mysql:
-#        condition: service_healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
   mysql_data:
+  redis_data:

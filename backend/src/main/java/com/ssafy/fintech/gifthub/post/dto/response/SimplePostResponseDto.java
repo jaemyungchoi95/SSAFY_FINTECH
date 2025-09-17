@@ -4,7 +4,7 @@ import com.ssafy.fintech.gifthub.brand.entity.Brand;
 import com.ssafy.fintech.gifthub.menu.entity.Menu;
 import com.ssafy.fintech.gifthub.post.entity.Post;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 // 거래소 메인페이지 목록 조회용 responseDto
 public record SimplePostResponseDto(
@@ -14,15 +14,15 @@ public record SimplePostResponseDto(
         String brandName,
         int menuPrice,
         int postPrice,
-        Date expiresAt,
+        LocalDate expiresAt,
         long sellerUserId
 ) {
-    public static SimplePostResponseDto from(Post post) {
+    public static SimplePostResponseDto of(Post post, String menuImageUrl) {
         Menu menu = post.getGifticon().getMenu();
         Brand brand = menu.getBrand();
         return new SimplePostResponseDto(
                 post.getId(),
-                menu.getImage_url(),
+                menuImageUrl,
                 menu.getName(),
                 brand.getName(),
                 menu.getPrice(),
