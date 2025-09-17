@@ -1,11 +1,14 @@
 package com.ssafy.fintech.gifthub.user.entity;
 
+import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Getter
@@ -31,6 +34,8 @@ public class User {
     @Column(nullable = false)
     private int balance;
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Gifticon> gifticons = new ArrayList<>();
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
