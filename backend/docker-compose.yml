@@ -26,16 +26,8 @@ services:
     container_name: gifthub-spring
     environment:
       TZ: Asia/Seoul
-    #    분리된 MySQL용
-#      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/GiftHub
-#      SPRING_DATASOURCE_USERNAME: root
-#      SPRING_DATASOURCE_PASSWORD: 1234
     ports:
       - "8080:8080"
-#    분리된 MySQL용
-#    extra_hosts:
-#      - "host.docker.internal:host-gateway"
-#    MySQL 컨테이너용
     depends_on:
       mysql:
         condition: service_healthy
