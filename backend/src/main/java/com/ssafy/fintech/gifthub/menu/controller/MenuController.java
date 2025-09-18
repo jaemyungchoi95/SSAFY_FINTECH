@@ -1,5 +1,6 @@
 package com.ssafy.fintech.gifthub.menu.controller;
 
+import com.ssafy.fintech.gifthub.global.annotation.UserId;
 import com.ssafy.fintech.gifthub.global.common.ApiResponse;
 import com.ssafy.fintech.gifthub.menu.dto.PriceHistoryResponseDto;
 import com.ssafy.fintech.gifthub.menu.service.MenuService;
@@ -20,10 +21,10 @@ public class MenuController {
 
     @GetMapping("/price_history")
     public ResponseEntity<ApiResponse<PriceHistoryResponseDto>> getPriceHistory(
-            @RequestParam String brand,
-            @RequestParam String menu
+            @UserId Long userId,
+            @RequestParam Long gifticonId
     ) {
-        PriceHistoryResponseDto priceHistory = menuService.getPriceHistory(brand, menu);
+        PriceHistoryResponseDto priceHistory = menuService.getPriceHistory(userId, gifticonId);
         return ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "가격 기록 조회 성공", priceHistory));
     }
 }

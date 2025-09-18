@@ -9,5 +9,5 @@ import java.util.List;
 
 public interface MenuAveragePriceRepository extends JpaRepository<MenuAveragePrice, Long> {
     @Query("SELECT m FROM MenuAveragePrice m WHERE m.menu.id = :menuId ORDER BY m.date DESC LIMIT 7")
-    List<MenuAveragePrice> findPriceHistory(@Param("menuId") Long menuId);
+    List<MenuAveragePrice> findRecent7ByMenuId(@Param("menuId") Long menuId);
 }
