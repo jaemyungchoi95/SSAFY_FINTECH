@@ -49,5 +49,17 @@ public interface GifticonRepository extends JpaRepository<Gifticon, Long> {
             @Param("cursorId") Long cursorId,
             Pageable pageable
     );
+
+    /**
+     * 특정 날짜에 만료되는 기프티콘 조회 (만료 알림용)
+     */
+    @Query("SELECT g FROM Gifticon g " +
+           "JOIN FETCH g.user " +
+           "JOIN FETCH g.menu " +
+           "WHERE g.expiresAt = :expiryDate AND g.status = :status " +
+           "ORDER BY g.id ASC")
+    List<Gifticon> findExpiringGifticons(@Param("expiryDate") LocalDate expiryDate, 
+                                       @Param("status") GifticonStatus status, 
+                                       Pageable pageable);
 }
 
