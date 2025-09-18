@@ -71,5 +71,8 @@ public class S3ServiceImpl implements S3Service {
             throw CustomException.of(ErrorCode.PRESIGNED_URL_GENERATION_ERROR);
         }
     }
-
+    @Override
+    public void deleteFile(String objectKey) {
+        amazonS3Client.deleteObject(bucket, objectKey);
+    }
 }

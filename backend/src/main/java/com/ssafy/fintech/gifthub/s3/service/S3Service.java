@@ -6,4 +6,5 @@ import org.springframework.web.multipart.MultipartFile;
 public interface S3Service {
     S3UploadDto upload(MultipartFile multipartFile, String dirName);
     String getPresignedUrl(String bucketName, String objectKey);
+    void deleteFile(String objectKey);
 }

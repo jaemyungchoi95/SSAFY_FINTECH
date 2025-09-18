@@ -5,7 +5,10 @@ import com.ssafy.fintech.gifthub.global.util.Base64Encoder;
 import com.ssafy.fintech.gifthub.ocr.dto.GifticonOcrDto;
 import com.ssafy.fintech.gifthub.ocr.dto.OcrRequestDto;
 import com.ssafy.fintech.gifthub.ocr.dto.OcrResponseDto;
+import com.ssafy.fintech.gifthub.s3.dto.S3UploadDto;
+import com.ssafy.fintech.gifthub.s3.service.S3Service;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,34 +18,44 @@ import reactor.core.publisher.Mono;
 import java.io.IOException;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class OcrService {
 
     private final WebClient webClient;
     private final ObjectMapper objectMapper;
-    private static final String openaiApiModel = "gpt-5-nano";
+    private final S3Service s3Service;
+    private static final String openaiApiModel = "gpt-5";
 
     public Mono<GifticonOcrDto> extractGifticonInfo(MultipartFile file) {
-        return Mono.fromCallable(() -> Base64Encoder.encode(file))
-                .flatMap(encodedString -> {
-                    OcrRequestDto requestDto = buildRequest(encodedString);
-                    return webClient.post()
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .bodyValue(requestDto)
-                            .retrieve()
-                            .bodyToMono(OcrResponseDto.class);
-                })
-                .flatMap(response -> {
-                    try {
-                        String content = response.getChoices().get(0).getMessage().getContent();
-                        GifticonOcrDto gifticonOcrDto = objectMapper.readValue(content, GifticonOcrDto.class);
-                        return Mono.just(gifticonOcrDto);
-                    } catch (Exception e) {
-                        return Mono.error(new RuntimeException("Failed to parse OCR response", e));
-                    }
-                })
-                .onErrorMap(IOException.class, e -> new RuntimeException("Failed to encode file", e));
+        return Mono.fromCallable(() -> {
+            String dirName = "ocr-temp";
+            S3UploadDto s3Info = s3Service.upload(file, dirName);
+            return s3Service.getPresignedUrl(s3Info.getBucket(), s3Info.getS3Key());
+        })
+        .flatMap(presignedUrl -> {
+            OcrRequestDto requestDto = buildRequest(presignedUrl);
+            return webClient.post()
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(requestDto)
+                    .retrieve()
+                    .bodyToMono(OcrResponseDto.class)
+                    .doFinally(signalType -> {
+                        String s3Key = presignedUrl.substring(presignedUrl.indexOf("ocr-temp"));
+                        s3Service.deleteFile(s3Key);
+                    });
+        })
+        .flatMap(response -> {
+            try {
+                String content = response.getChoices().get(0).getMessage().getContent();
+                GifticonOcrDto gifticonOcrDto = objectMapper.readValue(content, GifticonOcrDto.class);
+                return Mono.just(gifticonOcrDto);
+            } catch (Exception e) {
+                return Mono.error(new RuntimeException("Failed to parse OCR response", e));
+            }
+        })
+        .onErrorMap(IOException.class, e -> new RuntimeException("Failed to process file", e));
     }
 
     private OcrRequestDto buildRequest(String imageUrl) {
