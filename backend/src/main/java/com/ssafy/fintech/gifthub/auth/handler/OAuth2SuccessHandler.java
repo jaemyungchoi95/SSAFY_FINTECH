@@ -24,7 +24,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     private final JwtUtil jwtUtil;
     private final UserService userService;
 
-    @Value("${app.frontend.url")
+    @Value("${app.frontend.url}")
     private String frontendUrl;
 
     @Override
