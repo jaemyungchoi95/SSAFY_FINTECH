@@ -1,6 +1,8 @@
 package com.ssafy.fintech.gifthub.payments.service;
 
 import com.ssafy.fintech.gifthub.forks.service.ForkService;
+import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
+import com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus;
 import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.global.util.BankingSystemUtil;
@@ -16,8 +18,6 @@ import com.ssafy.fintech.gifthub.payments.repository.PaymentRepository;
 import com.ssafy.fintech.gifthub.post.entity.Post;
 import com.ssafy.fintech.gifthub.post.repository.PostRepository;
 import com.ssafy.fintech.gifthub.user.entity.User;
-import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
-import com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,9 +29,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.BDDMockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("PaymentServiceImpl 테스트")
