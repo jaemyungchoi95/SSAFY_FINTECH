@@ -1,0 +1,107 @@
+package com.ssafy.fintech.gifthub.payments.service;
+
+import com.ssafy.fintech.gifthub.forks.service.ForkService;
+import com.ssafy.fintech.gifthub.global.exception.CustomException;
+import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
+import com.ssafy.fintech.gifthub.global.util.BankingSystemUtil;
+import com.ssafy.fintech.gifthub.payments.dto.PaymentResult;
+import com.ssafy.fintech.gifthub.payments.dto.request.OfferPurchaseRequestDto;
+import com.ssafy.fintech.gifthub.payments.dto.response.InstancePurchaseResponseDto;
+import com.ssafy.fintech.gifthub.payments.dto.response.OfferPurchaseResponse;
+import com.ssafy.fintech.gifthub.payments.dto.response.PaymentActionResponse;
+import com.ssafy.fintech.gifthub.payments.entity.Payment;
+import com.ssafy.fintech.gifthub.payments.repository.PaymentRepository;
+import com.ssafy.fintech.gifthub.post.entity.Post;
+import com.ssafy.fintech.gifthub.post.repository.PostRepository;
+import com.ssafy.fintech.gifthub.user.entity.User;
+import com.ssafy.fintech.gifthub.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class PaymentServiceImpl implements PaymentService {
+
+    private final PaymentRepository paymentRepository;
+    private final PostRepository postRepository;
+    private final UserRepository userRepository;
+    private final BankingSystemUtil bankingSystemUtil;
+    private final ForkService forkService;
+
+    @Transactional
+    @Override
+    public InstancePurchaseResponseDto instantPurchase(Long buyerUserId, Long postId) {
+        log.info("즉시구매 시작 - postId: {}, buyerUserId: {}", postId, buyerUserId);
+
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> CustomException.of(ErrorCode.POST_NOT_FOUND));
+
+        if (!post.isActive()) {
+            throw CustomException.of(ErrorCode.POST_NOT_ACTIVE);
+        }
+
+        User buyer = userRepository.findById(buyerUserId)
+                .orElseThrow(() -> CustomException.of(ErrorCode.USER_NOT_FOUND));
+
+        User seller = post.getSeller();
+
+        if (seller.getId().equals(buyerUserId)) {
+            throw CustomException.of(ErrorCode.SELF_PURCHASE_NOT_ALLOWED);
+        }
+
+        if (!bankingSystemUtil.hasEnoughBalance(buyer, post.getPrice())) {
+            throw CustomException.of(ErrorCode.INSUFFICIENT_BALANCE);
+        }
+
+
+        Payment payment = Payment.startOfPaymentInstance(
+                post.getPrice(),
+                post,
+                seller,
+                buyer);
+
+        Payment savedPayment = paymentRepository.save(payment);
+
+        PaymentResult result = bankingSystemUtil.processPayment(payment);
+        if (result.success()) {
+            savedPayment.approve();
+            post.markAsSold();
+            log.info("즉시구매 성공 - paymentId: {}", savedPayment.getId());
+        } else {
+            savedPayment.fail();
+            log.error("즉시구매 실패 - paymentId: {}, 사유: {}", savedPayment.getId(), result.message());
+            throw CustomException.of(ErrorCode.PAYMENT_PROCESSING_FAILED);
+        }
+
+        return InstancePurchaseResponseDto.of(savedPayment);
+    }
+
+    @Transactional
+    @Override
+    public OfferPurchaseResponse createOffer(Long buyerUserId, Long postId, OfferPurchaseRequestDto request) {
+        return forkService.createOffer(buyerUserId, postId, request);
+    }
+
+    @Transactional
+    @Override
+    public PaymentActionResponse approveOffer(Long forkId, Long sellerUserId) {
+        return forkService.approveOffer(forkId, sellerUserId);
+    }
+
+    @Transactional
+    @Override
+    public PaymentActionResponse rejectOffer(Long forkId, Long sellerUserId) {
+        return forkService.rejectOffer(forkId, sellerUserId);
+    }
+
+    @Transactional
+    @Override
+    public PaymentActionResponse cancelOffer(Long forkId, Long buyerUserId) {
+        return forkService.cancelOffer(forkId, buyerUserId);
+    }
+
+}
