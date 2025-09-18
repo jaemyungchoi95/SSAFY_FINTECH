@@ -15,7 +15,22 @@ public enum ErrorCode {
     UNAUTHORIZED(HttpStatus.FORBIDDEN, "unauthorized", "UNAUTHORIZED", "권한이 없습니다."),
     GIFTICON_STATUS_UNAVAILABLE(HttpStatus.BAD_REQUEST, "gifticon_status_unavailable", "GIFTICON_STATUS_UNAVAILABLE", "기프티콘이 판매 가능한 상태가 아닙니다."),
     POST_NOT_FOUND(HttpStatus.NOT_FOUND, "post_not_found", "POST_NOT_FOUND", "게시글을 찾을 수 없습니다."),
-    POST_NOT_ACTIVE(HttpStatus.BAD_REQUEST, "post_not_active", "POST_NOT_ACTIVE", "비활성화된 게시글입니다.");
+    POST_NOT_ACTIVE(HttpStatus.BAD_REQUEST, "post_not_active", "POST_NOT_ACTIVE", "비활성화된 게시글입니다."),
+    INSUFFICIENT_BALANCE(HttpStatus.BAD_REQUEST, "insufficient_balance", "INSUFFICIENT_BALANCE", "잔액이 부족합니다."),
+    SELF_PURCHASE_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "self_purchase_not_allowed", "SELF_PURCHASE_NOT_ALLOWED", "자신의 상품은 구매할 수 없습니다."),
+    PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "payment_not_found", "PAYMENT_NOT_FOUND", "결제 내역을 찾을 수 없습니다."),
+    PAYMENT_NOT_PENDING(HttpStatus.BAD_REQUEST, "payment_not_pending", "PAYMENT_NOT_PENDING", "처리 대기 중인 결제가 아닙니다."),
+    UNAUTHORIZED_PAYMENT_ACCESS(HttpStatus.FORBIDDEN, "unauthorized_payment_access", "UNAUTHORIZED_PAYMENT_ACCESS", "해당 결제에 대한 권한이 없습니다."),
+    INVALID_OFFER_PRICE(HttpStatus.BAD_REQUEST, "invalid_offer_price", "INVALID_OFFER_PRICE", "유효하지 않은 제안 금액입니다."),
+    PAYMENT_PROCESSING_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "payment_processing_failed", "PAYMENT_PROCESSING_FAILED", "결제 처리 중 오류가 발생했습니다."),
+    POST_ALREADY_SOLD(HttpStatus.BAD_REQUEST, "post_already_sold", "POST_ALREADY_SOLD", "이미 판매된 상품입니다."),
+    UNAUTHORIZED_ACCESS(HttpStatus.FORBIDDEN, "unauthorized_access", "UNAUTHORIZED_ACCESS", "권한이 없습니다."),
+    PAYMENT_ALREADY_PROCESSED(HttpStatus.BAD_REQUEST, "payment_already_processed", "PAYMENT_ALREADY_PROCESSED", "이미 처리된 결제입니다."),
+    POST_NOT_AVAILABLE(HttpStatus.BAD_REQUEST, "post_not_available", "POST_NOT_AVAILABLE", "구매할 수 없는 게시글입니다."),
+    PAYMENT_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "payment_failed", "PAYMENT_FAILED", "결제에 실패했습니다."),
+    FORK_NOT_FOUND(HttpStatus.NOT_FOUND, "fork_not_found", "FORK_NOT_FOUND", "가격 제안을 찾을 수 없습니다."),
+    FORK_ALREADY_PROCESSED(HttpStatus.BAD_REQUEST, "fork_already_processed", "FORK_ALREADY_PROCESSED", "이미 처리된 가격 제안입니다."),
+    DUPLICATE_OFFER(HttpStatus.BAD_REQUEST, "duplicate_offer", "DUPLICATE_OFFER", "이미 해당 상품에 제안을 보냈습니다.");
 
     public final HttpStatus httpStatus;
     public final String typeSlug;
