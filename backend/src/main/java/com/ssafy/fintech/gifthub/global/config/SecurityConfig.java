@@ -26,7 +26,7 @@ public class SecurityConfig {
 
     // 퍼블릭 엔드포인트 (인증 없이 접근 가능)
     private static final String[] PUBLIC_ENDPOINTS = {
-            "/", "/api/brands", "/api/gifticons", "/api/posts"
+            "/", "/api/brands", "/api/gifticons", "/api/posts", "/api/posts/brand/**"
     };
 
     // OAuth2 전용 엔드포인트
