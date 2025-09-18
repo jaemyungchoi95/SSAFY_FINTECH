@@ -20,20 +20,20 @@ public class WelcomeBonusEventHandler {
     public void handleUserRegistered(UserRegisteredEvent event) {
         // 신규 사용자인 경우에만 보너스 지급
         if (event.isNewUser()) {
-            log.info("신규 사용자 가입 이벤트 수신 - 사용자: {}", event.getUser().getEmail());
+            log.info("신규 사용자 가입 이벤트 수신 - 사용자: {}", event.user().getEmail());
 
-            boolean success = welcomeBonusService.grantWelcomeBonus(event.getUser());
+            boolean success = welcomeBonusService.grantWelcomeBonus(event.user());
 
             if (success) {
                 log.info("신규 사용자 가입 축하 보너스 지급 완료 - 사용자: {}, 보너스: {}원",
-                        event.getUser().getEmail(),
+                        event.user().getEmail(),
                         welcomeBonusService.getWelcomeBonusAmount());
             } else {
                 log.error("신규 사용자 가입 축하 보너스 지급 실패 - 사용자: {}",
-                        event.getUser().getEmail());
+                        event.user().getEmail());
             }
         } else {
-            log.debug("기존 사용자 로그인 이벤트 - 보너스 지급 스킵: {}", event.getUser().getEmail());
+            log.debug("기존 사용자 로그인 이벤트 - 보너스 지급 스킵: {}", event.user().getEmail());
         }
     }
 }
