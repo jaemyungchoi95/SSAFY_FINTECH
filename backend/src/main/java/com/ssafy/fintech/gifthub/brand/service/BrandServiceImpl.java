@@ -1,6 +1,7 @@
 package com.ssafy.fintech.gifthub.brand.service;
 
 import com.ssafy.fintech.gifthub.brand.dto.BrandResponseDto;
+import com.ssafy.fintech.gifthub.brand.dto.MyBrandResponseDto;
 import com.ssafy.fintech.gifthub.brand.repository.BrandRepository;
 import com.ssafy.fintech.gifthub.s3.service.S3Service;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class BrandServiceImpl implements BrandService {
 
@@ -18,7 +20,6 @@ public class BrandServiceImpl implements BrandService {
     private final S3Service s3Service;
 
     @Override
-    @Transactional(readOnly = true)
     public List<BrandResponseDto> getBrands() {
         return brandRepository.findAll().stream()
                 .map(brand -> {
@@ -28,6 +29,13 @@ public class BrandServiceImpl implements BrandService {
                     }
                     return BrandResponseDto.create(brand.getId(), brand.getName(), presignedUrl);
                 })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<MyBrandResponseDto> getMyBrands(Long userId) {
+        return brandRepository.findBrandsByUserId(userId).stream()
+                .map(brand -> MyBrandResponseDto.of(brand.getId(), brand.getName()))
                 .collect(Collectors.toList());
     }
 }

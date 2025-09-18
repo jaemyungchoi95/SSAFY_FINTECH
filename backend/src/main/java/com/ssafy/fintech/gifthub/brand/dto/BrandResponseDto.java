@@ -6,14 +6,14 @@ import lombok.Getter;
 @Getter
 @Builder
 public class BrandResponseDto {
-    private Long id;
+    private Long brandId;
     private String name;
     private String imageUrl;
 
     public static BrandResponseDto create(Long id, String name, String imageUrl) {
         return BrandResponseDto
                 .builder()
-                .id(id)
+                .brandId(id)
                 .name(name)
                 .imageUrl(imageUrl)
                 .build();
