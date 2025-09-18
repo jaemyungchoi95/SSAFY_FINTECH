@@ -46,9 +46,6 @@ public class Menu {
     @OneToMany(mappedBy = "menu", cascade = CascadeType.ALL)
     private List<Gifticon> gifticons = new ArrayList<>();
 
-    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "menu_average_price_id")
-    private MenuAveragePrice menuAveragePrice;
+    @OneToMany(mappedBy = "menu", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MenuAveragePrice> menuAveragePrices = new ArrayList<>();
 }
-
-

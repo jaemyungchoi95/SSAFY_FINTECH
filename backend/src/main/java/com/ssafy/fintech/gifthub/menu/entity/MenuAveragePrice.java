@@ -23,7 +23,8 @@ public class MenuAveragePrice {
 
     private int tradeCount;
 
-    @OneToOne(mappedBy = "menuAveragePrice", fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "menu_id")
     private Menu menu;
 
 }
