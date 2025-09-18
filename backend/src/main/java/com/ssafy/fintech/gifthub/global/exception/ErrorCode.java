@@ -12,10 +12,8 @@ public enum ErrorCode {
     GIFTICON_STATUS_UNAVAILABLE(HttpStatus.BAD_REQUEST, "gifticon_status_unavailable", "GIFTICON_STATUS_UNAVAILABLE", "기프티콘이 판매 가능한 상태가 아닙니다."),
     POST_NOT_FOUND(HttpStatus.NOT_FOUND, "post_not_found", "POST_NOT_FOUND", "게시글을 찾을 수 없습니다."),
     POST_NOT_ACTIVE(HttpStatus.BAD_REQUEST, "post_not_active", "POST_NOT_ACTIVE", "비활성화된 게시글입니다."),
-    FCM_INITIALIZATION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "fcm_initialization_failed", "FCM_INITIALIZATION_FAILED", "FCM 초기화에 실패했습니다."),
-    FCM_TOKEN_INVALID(HttpStatus.BAD_REQUEST, "fcm_token_invalid", "FCM_TOKEN_INVALID", "유효하지 않은 FCM 토큰입니다."),
-    FCM_TOKEN_NOT_FOUND(HttpStatus.NOT_FOUND, "fcm_token_not_found", "FCM_TOKEN_NOT_FOUND", "FCM 토큰을 찾을 수 없습니다."),
-    FCM_SEND_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "fcm_send_failed", "FCM_SEND_FAILED", "FCM 메시지 발송에 실패했습니다.");
+    FCM_SEND_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "fcm_send_failed", "FCM_SEND_FAILED", "FCM 메시지 발송에 실패했습니다."),
+    NOTIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "notification_not_found", "NOTIFICATION_NOT_FOUND", "알림을 찾을 수 없습니다.");
 
     public final HttpStatus httpStatus;
     public final String typeSlug;
