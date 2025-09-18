@@ -7,8 +7,8 @@ import com.ssafy.fintech.gifthub.global.util.BankingSystemUtil;
 import com.ssafy.fintech.gifthub.payments.dto.PaymentResult;
 import com.ssafy.fintech.gifthub.payments.dto.request.OfferPurchaseRequestDto;
 import com.ssafy.fintech.gifthub.payments.dto.response.InstancePurchaseResponseDto;
-import com.ssafy.fintech.gifthub.payments.dto.response.OfferPurchaseResponse;
-import com.ssafy.fintech.gifthub.payments.dto.response.PaymentActionResponse;
+import com.ssafy.fintech.gifthub.payments.dto.response.OfferPurchaseResponseDto;
+import com.ssafy.fintech.gifthub.payments.dto.response.PaymentActionResponseDto;
 import com.ssafy.fintech.gifthub.payments.entity.Payment;
 import com.ssafy.fintech.gifthub.payments.repository.PaymentRepository;
 import com.ssafy.fintech.gifthub.post.entity.Post;
@@ -82,25 +82,25 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Transactional
     @Override
-    public OfferPurchaseResponse createOffer(Long buyerUserId, Long postId, OfferPurchaseRequestDto request) {
+    public OfferPurchaseResponseDto createOffer(Long buyerUserId, Long postId, OfferPurchaseRequestDto request) {
         return forkService.createOffer(buyerUserId, postId, request);
     }
 
     @Transactional
     @Override
-    public PaymentActionResponse approveOffer(Long forkId, Long sellerUserId) {
+    public PaymentActionResponseDto approveOffer(Long forkId, Long sellerUserId) {
         return forkService.approveOffer(forkId, sellerUserId);
     }
 
     @Transactional
     @Override
-    public PaymentActionResponse rejectOffer(Long forkId, Long sellerUserId) {
+    public PaymentActionResponseDto rejectOffer(Long forkId, Long sellerUserId) {
         return forkService.rejectOffer(forkId, sellerUserId);
     }
 
     @Transactional
     @Override
-    public PaymentActionResponse cancelOffer(Long forkId, Long buyerUserId) {
+    public PaymentActionResponseDto cancelOffer(Long forkId, Long buyerUserId) {
         return forkService.cancelOffer(forkId, buyerUserId);
     }
 
