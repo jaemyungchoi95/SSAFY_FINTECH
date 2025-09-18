@@ -31,6 +31,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class GifticonServiceImpl implements GifticonService {
 
@@ -41,7 +42,6 @@ public class GifticonServiceImpl implements GifticonService {
     private final S3Service s3Service;
 
     @Override
-    @Transactional
     public void saveGifticon(GifticonOcrDto ocrDto, Long userId, S3Image s3Image) {
         Menu menu = menuRepository.findFirstByMenuNameAndBrandName(ocrDto.getTitle(), ocrDto.getBrand())
                 .orElseThrow(() -> CustomException.of(ErrorCode.BRAND_TITLE_NOT_MATCHED));
@@ -105,11 +105,26 @@ public class GifticonServiceImpl implements GifticonService {
         if (queryResults.size() == limit) {
             GifticonQueryResultDto lastItem = queryResults.get(queryResults.size() - 1);
             switch (status) {
-                case AVAILABLE, USED -> nextCursor = CursorTokenUtil.encodeExpiry(lastItem.getExpiresAt(), lastItem.getGifticonId());
-                case FOR_SALE -> nextCursor = CursorTokenUtil.encodeLatest(lastItem.getCreatedAt(), lastItem.getPostId());
+                case AVAILABLE, USED ->
+                        nextCursor = CursorTokenUtil.encodeExpiry(lastItem.getExpiresAt(), lastItem.getGifticonId());
+                case FOR_SALE ->
+                        nextCursor = CursorTokenUtil.encodeLatest(lastItem.getCreatedAt(), lastItem.getPostId());
             }
         }
 
         return SliceResponseDto.of(nextCursor, gifticonDtos);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<GifticonDto> getMyGifticonsByBrand(Long userId, String brandName) {
+        List<GifticonQueryResultDto> queryResults = gifticonRepository.findByUserIdAndBrandName(userId, brandName);
+
+        return queryResults.stream()
+                .map(dto -> {
+                    String presignedUrl = s3Service.getPresignedUrl(dto.getBucket(), dto.getS3Key());
+                    return GifticonDto.from(dto, presignedUrl);
+                })
+                .collect(Collectors.toList());
     }
 }
