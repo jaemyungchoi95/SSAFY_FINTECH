@@ -23,31 +23,25 @@ public class PriceUpdateScheduler {
     @Scheduled(cron = "0 0 0 * * *")
     public void updateAveragePrices() {
         Set<String> keys = redisTemplate.keys("price:*");
-
         for (String key : keys) {
             PriceInfo priceInfo = (PriceInfo) redisTemplate.opsForValue().get(key);
             if (priceInfo == null || priceInfo.getTradeCount() == 0) {
                 continue;
             }
-
             String[] parts = key.split(":");
             String brandName = parts[1];
             String menuName = parts[2];
-
             menuRepository.findFirstByMenuNameAndBrandName(menuName, brandName).ifPresent(menu -> {
                 int averagePrice = priceInfo.getTotalPrice() / priceInfo.getTradeCount();
-
                 MenuAveragePrice menuAveragePrice = MenuAveragePrice.builder()
                     .average_price(averagePrice)
-                    .date(LocalDate.now().minusDays(1)) // Yesterday's average
+                    .date(LocalDate.now().minusDays(1))
                     .tradeCount(priceInfo.getTradeCount())
                     .menu(menu)
                     .build();
-
                 menuAveragePriceRepository.save(menuAveragePrice);
             });
         }
-
         redisTemplate.delete(keys);
     }
 }
