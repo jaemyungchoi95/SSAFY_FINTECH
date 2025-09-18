@@ -78,7 +78,7 @@ public class PaymentController {
     public ResponseEntity<ApiResponse<SliceResponseDto<MyOfferResponse>>> getMyOffers(
             @UserId Long userId,
             @RequestParam(name = "cursor", required = false) String cursor,
-            @RequestParam(name="limit", defaultValue = 10) int limit) {
+            @RequestParam(name="limit", defaultValue = "10") int limit) {
 
         SliceResponseDto<MyOfferResponse> offers = forkService.getMyOffers(userId, cursor, limit);
         return ResponseEntity.ok(ApiResponse.ok(offers));
