@@ -1,7 +1,6 @@
 package com.ssafy.fintech.gifthub.global.scheduler;
 
 import com.ssafy.fintech.gifthub.global.dto.PriceInfo;
-import com.ssafy.fintech.gifthub.menu.entity.Menu;
 import com.ssafy.fintech.gifthub.menu.entity.MenuAveragePrice;
 import com.ssafy.fintech.gifthub.menu.repository.MenuAveragePriceRepository;
 import com.ssafy.fintech.gifthub.menu.repository.MenuRepository;
