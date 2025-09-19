@@ -63,10 +63,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private boolean isOAuth2Path(String requestURI) {
-        return requestURI.startsWith("/oauth2/") ||
-               requestURI.startsWith("/login/") ||
-               requestURI.startsWith("/api/oauth2/") ||
-               requestURI.startsWith("/api/login/");
+        boolean isOAuth2 = requestURI.startsWith("/oauth2/") ||
+                          requestURI.startsWith("/login/") ||
+                          requestURI.startsWith("/api/oauth2/") ||
+                          requestURI.startsWith("/api/login/");
+
+        log.info("OAuth2 path check: URI={}, isOAuth2={}", requestURI, isOAuth2);
+        return isOAuth2;
     }
 
     private String extractTokenFromRequest(HttpServletRequest request) {
