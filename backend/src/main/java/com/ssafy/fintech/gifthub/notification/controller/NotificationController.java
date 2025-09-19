@@ -22,20 +22,14 @@ public class NotificationController {
     @GetMapping
     public ResponseEntity<ApiResponse<NotificationListResponseDto>> getMyNotifications(
             @UserId Long userId,
-            @RequestParam(name = "cursor", required = false) String cursor, // String으로 변경
+            @RequestParam(name = "cursor", required = false) String cursor,
             @RequestParam(name = "limit", defaultValue = "10") int limit) {
 
         log.info("알림 목록 조회 요청 - userId: {}, cursor: {}, limit: {}", userId, cursor, limit);
 
         NotificationListResponseDto notifications = notificationService.getMyNotifications(userId, cursor, limit);
 
-        return ResponseEntity.ok(
-                ApiResponse.of(
-                        org.springframework.http.HttpStatus.OK,
-                        "알림 목록 조회에 성공하였습니다.",
-                        notifications
-                )
-        );
+        return ResponseEntity.ok(ApiResponse.ok(notifications));
     }
 
     // 안읽은 알림 개수 조회

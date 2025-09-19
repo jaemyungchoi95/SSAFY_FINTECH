@@ -30,7 +30,12 @@ public enum ErrorCode {
     PAYMENT_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "payment_failed", "PAYMENT_FAILED", "결제에 실패했습니다."),
     FORK_NOT_FOUND(HttpStatus.NOT_FOUND, "fork_not_found", "FORK_NOT_FOUND", "가격 제안을 찾을 수 없습니다."),
     FORK_ALREADY_PROCESSED(HttpStatus.BAD_REQUEST, "fork_already_processed", "FORK_ALREADY_PROCESSED", "이미 처리된 가격 제안입니다."),
-    DUPLICATE_OFFER(HttpStatus.BAD_REQUEST, "duplicate_offer", "DUPLICATE_OFFER", "이미 해당 상품에 제안을 보냈습니다.");
+    DUPLICATE_OFFER(HttpStatus.BAD_REQUEST, "duplicate_offer", "DUPLICATE_OFFER", "이미 해당 상품에 제안을 보냈습니다."),
+    FCM_TOKEN_NOT_FOUND(HttpStatus.NOT_FOUND, "fcm_token_not_found", "FCM_TOKEN_NOT_FOUND", "FCM 토큰을 찾을 수 없습니다."),
+    FCM_SEND_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "fcm_send_failed", "FCM_SEND_FAILED", "FCM 메시지 발송에 실패했습니다."),
+    FCM_INITIALIZATION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "fcm_initialization_failed", "FCM_INITIALIZATION_FAILED", "Firebase 초기화에 실패했습니다."),
+    NOTIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "notification_not_found", "NOTIFICATION_NOT_FOUND", "알림을 찾을 수 없습니다.");
+
 
     public final HttpStatus httpStatus;
     public final String typeSlug;

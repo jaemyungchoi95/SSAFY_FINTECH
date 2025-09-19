@@ -71,7 +71,8 @@ public class NotificationServiceImpl implements NotificationService {
                 .map(NotificationResponseDto::from)
                 .toList();
 
-        return NotificationListResponseDto.of(nextCursor, limit, notificationDtos);
+        return Notificatio
+        nListResponseDto.of(nextCursor, limit, notificationDtos);
     }
 
     @Override

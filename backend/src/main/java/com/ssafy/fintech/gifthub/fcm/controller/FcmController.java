@@ -29,14 +29,16 @@ public class FcmController {
     ) {
         log.info("FCM 토큰 등록 요청 - userId: {}", userId);
         FcmTokenResponseDto response = fcmService.registerToken(userId, requestDto);
-        return ResponseEntity.ok(ApiResponse.created(response, "FCM 토큰이 등록되었습니다."));
+        // 공통 ApiResponse 기준: created(data)
+        return ResponseEntity.ok(ApiResponse.created(response));
     }
 
     // 내 FCM 토큰 목록 조회
     @GetMapping("/tokens")
     public ResponseEntity<ApiResponse<List<FcmTokenResponseDto>>> getMyTokens(@UserId Long userId) {
         List<FcmTokenResponseDto> tokens = fcmService.getMyTokens(userId);
-        return ResponseEntity.ok(ApiResponse.ok(tokens, "FCM 토큰 목록 조회에 성공하였습니다."));
+        // 공통 ApiResponse 기준: ok(data)
+        return ResponseEntity.ok(ApiResponse.ok(tokens));
     }
 
     // 특정 FCM 토큰 삭제
@@ -47,7 +49,8 @@ public class FcmController {
     ) {
         log.info("FCM 토큰 삭제 요청 - userId: {}, token: {}...", userId, token.substring(0, Math.min(token.length(), 20)));
         fcmService.deleteToken(userId, token);
-        return ResponseEntity.ok(ApiResponse.noContent("FCM 토큰이 삭제되었습니다."));
+        // 공통 ApiResponse 기준: noContent()
+        return ResponseEntity.ok(ApiResponse.noContent());
     }
 
     // 내 모든 FCM 토큰 삭제
@@ -55,6 +58,7 @@ public class FcmController {
     public ResponseEntity<ApiResponse<Void>> deleteAllTokens(@UserId Long userId) {
         log.info("모든 FCM 토큰 삭제 요청 - userId: {}", userId);
         fcmService.deleteAllTokens(userId);
-        return ResponseEntity.ok(ApiResponse.noContent("모든 FCM 토큰이 삭제되었습니다."));
+        // 공통 ApiResponse 기준: noContent()
+        return ResponseEntity.ok(ApiResponse.noContent());
     }
 }
