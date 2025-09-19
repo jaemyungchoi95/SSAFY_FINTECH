@@ -98,6 +98,29 @@ public class ForkServiceImpl implements ForkService {
         return OfferPurchaseResponseDto.of(fork);
     }
 
+    /**
+     * 만료된 제안들을 자동으로 처리
+     */
+    @Transactional
+    public void processExpiredOffers() {
+        List<Fork> expiredOffers = forkRepository.findPendingOffers();
+
+        for (Fork expiredFork : expiredOffers) {
+            // 환불 처리
+            boolean refundResult = bankingSystemUtil.addBalance(expiredFork.getBuyer(), expiredFork.getOfferedPrice());
+            if (refundResult) {
+                // 에스크로에서 차감
+                expiredFork.getPost().deductOfferedPrice(expiredFork.getOfferedPrice());
+                postRepository.save(expiredFork.getPost());
+                // 상태를 OFFER_EXPIRED로 변경
+                expiredFork.expire();
+                log.info("만료된 제안 환불 완료 - forkId: {}, 환불금액: {}", expiredFork.getId(), expiredFork.getOfferedPrice());
+            } else {
+                log.error("만료된 제안 환불 실패 - forkId: {}, 환불금액: {}", expiredFork.getId(), expiredFork.getOfferedPrice());
+            }
+        }
+    }
+
     @Transactional
     @Override
     public PaymentActionResponseDto approveOffer(Long forkId, Long sellerUserId) {
@@ -252,29 +275,6 @@ public class ForkServiceImpl implements ForkService {
                 } else {
                     log.error("자동 환불 실패 - forkId: {}, 환불금액: {}", pendingFork.getId(), pendingFork.getOfferedPrice());
                 }
-            }
-        }
-    }
-
-    /**
-     * 만료된 제안들을 자동으로 처리
-     */
-    @Transactional
-    public void processExpiredOffers() {
-        List<Fork> expiredOffers = forkRepository.findPendingOffers();
-
-        for (Fork expiredFork : expiredOffers) {
-            // 환불 처리
-            boolean refundResult = bankingSystemUtil.addBalance(expiredFork.getBuyer(), expiredFork.getOfferedPrice());
-            if (refundResult) {
-                // 에스크로에서 차감
-                expiredFork.getPost().deductOfferedPrice(expiredFork.getOfferedPrice());
-                postRepository.save(expiredFork.getPost());
-                // 상태를 OFFER_EXPIRED로 변경
-                expiredFork.expire();
-                log.info("만료된 제안 환불 완료 - forkId: {}, 환불금액: {}", expiredFork.getId(), expiredFork.getOfferedPrice());
-            } else {
-                log.error("만료된 제안 환불 실패 - forkId: {}, 환불금액: {}", expiredFork.getId(), expiredFork.getOfferedPrice());
             }
         }
     }
