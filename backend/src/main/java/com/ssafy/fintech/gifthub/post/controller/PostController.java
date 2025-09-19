@@ -65,8 +65,8 @@ public class PostController {
     // 거래글 수정
     @PutMapping("/{postId}")
     public ResponseEntity<ApiResponse<PostDetailResponseDto>> updatePost(@UserId Long userId,
-                                                                                                              @PathVariable Long postId,
-                                                                                                              @RequestBody UpdatePostRequestDto requestDto) {
+                                                                         @PathVariable Long postId,
+                                                                         @RequestBody UpdatePostRequestDto requestDto) {
         PostDetailResponseDto updatedPost = postService.updatePost(userId, postId, requestDto);
         return ResponseEntity.ok(ApiResponse.ok(updatedPost));
     }
