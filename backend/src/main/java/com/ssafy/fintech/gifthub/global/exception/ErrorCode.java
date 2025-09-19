@@ -17,7 +17,8 @@ public enum ErrorCode {
     POST_NOT_FOUND(HttpStatus.NOT_FOUND, "post_not_found", "POST_NOT_FOUND", "게시글을 찾을 수 없습니다."),
     POST_NOT_ACTIVE(HttpStatus.BAD_REQUEST, "post_not_active", "POST_NOT_ACTIVE", "비활성화된 게시글입니다."),
     REDIS_KEY_NOT_FOUND(HttpStatus.NOT_FOUND, "redis_key_not_found", "REDIS_KEY_NOT_FOUND", "Redis에 등록되지 않은 Key값입니다."),
-    GIFTICON_ACCESS_DENIED(HttpStatus.UNAUTHORIZED, "gifticon_access_denied", "GIFTICON_ACCESS_DENIED", "기프티콘 접근이 허용되지 않습니다.");
+    GIFTICON_ACCESS_DENIED(HttpStatus.UNAUTHORIZED, "gifticon_access_denied", "GIFTICON_ACCESS_DENIED", "기프티콘 접근이 허용되지 않습니다."),
+    USER_DELETED(HttpStatus.GONE, "user_deleted", "USER_DELETED", "삭제된 사용자입니다.");
 
     public final HttpStatus httpStatus;
     public final String typeSlug;
@@ -29,9 +30,5 @@ public enum ErrorCode {
         this.typeSlug = typeSlug;
         this.title = title;
         this.defaultDetail = defaultDetail;
-    }
-
-    public String typeUrl() {
-        return "/problems/" + typeSlug;
     }
 }
