@@ -19,7 +19,7 @@ public class MenuController {
 
     private final MenuService menuService;
 
-    @GetMapping("/price_history")
+    @GetMapping("/price-history")
     public ResponseEntity<ApiResponse<PriceHistoryResponseDto>> getPriceHistory(
             @UserId Long userId,
             @RequestParam Long gifticonId
