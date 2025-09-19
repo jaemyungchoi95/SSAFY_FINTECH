@@ -24,18 +24,19 @@ public class NotificationEventListener {
     @Async
     public void handleForkCreatedEvent(ForkCreatedEvent event) {
         log.info("찔러보기 생성 이벤트 처리 - forkId: {}, postId: {}", event.getForkId(), event.getPostId());
-        
+
         try {
-            // Post 데이터 조회
-            NotificationDataService.PostNotificationData postData = 
+            //  Post 데이터 조회
+            NotificationDataService.PostNotificationData postData =
                     notificationDataService.getPostNotificationData(event.getPostId());
-            
-            // Fork 데이터는 임시로 기본값 사용 (실제로는 ForkRepository에서 조회)
-            int offeredPrice = 4000; // TODO: Fork 조회 로직 추가
-            
+
+            //  Fork 데이터 실제 조회로 변경
+            NotificationDataService.ForkNotificationData forkData =
+                    notificationDataService.getForkNotificationData(event.getForkId());
+
             NotificationMessage message = messageGenerator.generateForkCreatedMessage(
-                    postData.menuName(), offeredPrice);
-            
+                    postData.menuName(), forkData.offeredPrice());
+
             // 판매자에게 알림 발송
             integratedNotificationService.sendNotification(
                     event.getSellerUserId(),
@@ -54,18 +55,19 @@ public class NotificationEventListener {
     @Async
     public void handleForkAcceptedEvent(ForkAcceptedEvent event) {
         log.info("찔러보기 수락 이벤트 처리 - forkId: {}, postId: {}", event.getForkId(), event.getPostId());
-        
+
         try {
-            // Post 데이터 조회
-            NotificationDataService.PostNotificationData postData = 
+            //  Post 데이터 조회
+            NotificationDataService.PostNotificationData postData =
                     notificationDataService.getPostNotificationData(event.getPostId());
-            
-            // Fork 데이터는 임시로 기본값 사용 (실제로는 ForkRepository에서 조회)
-            int finalPrice = 4200; // TODO: Fork 조회 로직 추가
-            
+
+            //  Fork 데이터 실제 조회로 변경
+            NotificationDataService.ForkNotificationData forkData =
+                    notificationDataService.getForkNotificationData(event.getForkId());
+
             NotificationMessage message = messageGenerator.generateForkAcceptedMessage(
-                    postData.menuName(), finalPrice);
-            
+                    postData.menuName(), forkData.offeredPrice());
+
             // 구매자에게 알림 발송
             integratedNotificationService.sendNotification(
                     event.getBuyerUserId(),
@@ -84,18 +86,19 @@ public class NotificationEventListener {
     @Async
     public void handleForkRejectedEvent(ForkRejectedEvent event) {
         log.info("찔러보기 거절 이벤트 처리 - forkId: {}, postId: {}", event.getForkId(), event.getPostId());
-        
+
         try {
-            // Post 데이터 조회
-            NotificationDataService.PostNotificationData postData = 
+            //  Post 데이터 조회
+            NotificationDataService.PostNotificationData postData =
                     notificationDataService.getPostNotificationData(event.getPostId());
-            
-            // Fork 데이터는 임시로 기본값 사용 (실제로는 ForkRepository에서 조회)
-            int offeredPrice = 4000; // TODO: Fork 조회 로직 추가
-            
+
+            //  Fork 데이터 실제 조회로 변경
+            NotificationDataService.ForkNotificationData forkData =
+                    notificationDataService.getForkNotificationData(event.getForkId());
+
             NotificationMessage message = messageGenerator.generateForkRejectedMessage(
-                    postData.menuName(), offeredPrice);
-            
+                    postData.menuName(), forkData.offeredPrice());
+
             // 구매자에게 알림 발송
             integratedNotificationService.sendNotification(
                     event.getBuyerUserId(),
@@ -114,18 +117,19 @@ public class NotificationEventListener {
     @Async
     public void handleOrderCompletedEvent(OrderCompletedEvent event) {
         log.info("거래 완료 이벤트 처리 - orderId: {}, postId: {}", event.getOrderId(), event.getPostId());
-        
+
         try {
-            // Post 데이터 조회
-            NotificationDataService.PostNotificationData postData = 
+            //  Post 데이터 조회
+            NotificationDataService.PostNotificationData postData =
                     notificationDataService.getPostNotificationData(event.getPostId());
-            
-            // Order 데이터는 임시로 기본값 사용 (실제로는 OrderRepository에서 조회)
-            int finalPrice = 4200; // TODO: Order 조회 로직 추가
-            
+
+            //  실제 Payment에서 최종 가격 조회
+            NotificationDataService.PaymentNotificationData paymentData =
+                    notificationDataService.getPaymentNotificationData(event.getOrderId());
+
             // 판매자에게 알림
             NotificationMessage sellerMessage = messageGenerator.generateOrderCompletedMessage(
-                    postData.menuName(), finalPrice, true);
+                    postData.menuName(), paymentData.finalPrice(), true);
             integratedNotificationService.sendNotification(
                     event.getSellerUserId(),
                     sellerMessage.title(),
@@ -134,10 +138,10 @@ public class NotificationEventListener {
                     event.getPostId(),
                     event.getForkId()
             );
-            
+
             // 구매자에게 알림
             NotificationMessage buyerMessage = messageGenerator.generateOrderCompletedMessage(
-                    postData.menuName(), finalPrice, false);
+                    postData.menuName(), paymentData.finalPrice(), false);
             integratedNotificationService.sendNotification(
                     event.getBuyerUserId(),
                     buyerMessage.title(),
