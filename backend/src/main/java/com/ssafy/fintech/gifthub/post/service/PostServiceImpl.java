@@ -289,6 +289,8 @@ public class PostServiceImpl implements PostService {
             throw CustomException.of(ErrorCode.UNAUTHORIZED);
         }
 
+        post.getGifticon().cancelSale();
+
         postRepository.delete(post);
     }
 }

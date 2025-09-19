@@ -45,6 +45,7 @@ public class Menu {
 
     @OneToMany(mappedBy = "menu", cascade = CascadeType.ALL)
     private List<Gifticon> gifticons = new ArrayList<>();
+
+    @OneToMany(mappedBy = "menu", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MenuAveragePrice> menuAveragePrices = new ArrayList<>();
 }
-
-
