@@ -22,7 +22,7 @@ public class NotificationController {
     @GetMapping
     public ResponseEntity<ApiResponse<NotificationListResponseDto>> getMyNotifications(
             @UserId Long userId,
-            @RequestParam(name = "cursor", required = false) Long cursor,
+            @RequestParam(name = "cursor", required = false) String cursor, // String으로 변경
             @RequestParam(name = "limit", defaultValue = "10") int limit) {
 
         log.info("알림 목록 조회 요청 - userId: {}, cursor: {}, limit: {}", userId, cursor, limit);
@@ -48,11 +48,11 @@ public class NotificationController {
     // 개별 알림 읽음 처리
     @PatchMapping("/{notificationId}/read")
     public ResponseEntity<ApiResponse<Void>> markAsRead(@UserId Long userId,
-                                                       @PathVariable Long notificationId) {
+                                                        @PathVariable Long notificationId) {
         log.info("알림 읽음 처리 요청 - userId: {}, notificationId: {}", userId, notificationId);
 
         notificationService.markAsRead(userId, notificationId);
-        
+
         return ResponseEntity.ok(ApiResponse.noContent());
     }
 }

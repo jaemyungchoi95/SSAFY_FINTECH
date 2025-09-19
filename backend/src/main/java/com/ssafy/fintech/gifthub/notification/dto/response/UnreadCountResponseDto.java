@@ -1,9 +1,9 @@
 package com.ssafy.fintech.gifthub.notification.dto.response;
 
 public record UnreadCountResponseDto(
-        int unread
+        long unread
 ) {
-    public static UnreadCountResponseDto of(int unread) {
+    public static UnreadCountResponseDto of(long unread) {
         return new UnreadCountResponseDto(unread);
     }
 }

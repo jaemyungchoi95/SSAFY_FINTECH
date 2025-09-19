@@ -9,10 +9,11 @@ import org.springframework.transaction.annotation.Transactional;
 public interface NotificationService {
 
     @Transactional
-    NotificationResponseDto createNotification(Long recipientUserId, String title, String body, 
-                                             NotificationType type, Long postId, Long forkId);
+    NotificationResponseDto createNotification(Long recipientUserId, String title, String body,
+                                               NotificationType type, Long postId, Long forkId);
 
-    NotificationListResponseDto getMyNotifications(Long userId, Long cursor, int limit);
+    // cursor 타입을 String 으로 변경
+    NotificationListResponseDto getMyNotifications(Long userId, String cursor, int limit);
 
     UnreadCountResponseDto getUnreadCount(Long userId);
 

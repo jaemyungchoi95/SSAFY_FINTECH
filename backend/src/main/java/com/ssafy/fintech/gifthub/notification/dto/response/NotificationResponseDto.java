@@ -1,5 +1,6 @@
 package com.ssafy.fintech.gifthub.notification.dto.response;
 
+import com.ssafy.fintech.gifthub.notification.entity.Notification;
 import com.ssafy.fintech.gifthub.notification.entity.NotificationType;
 
 import java.time.LocalDateTime;
@@ -8,26 +9,20 @@ public record NotificationResponseDto(
         Long id,
         String title,
         String type,
-        String price,
-        String offeredPrice,
         boolean isRead,
-        LocalDateTime expiresAt,
         LocalDateTime createdAt,
-        Long postId
+        Long postId,
+        Long forkId
 ) {
-    public static NotificationResponseDto of(Long id, String title, NotificationType type, 
-                                           String price, String offeredPrice, boolean isRead,
-                                           LocalDateTime expiresAt, LocalDateTime createdAt, Long postId) {
+    public static NotificationResponseDto from(Notification n) {
         return new NotificationResponseDto(
-                id,
-                title,
-                type.name().toLowerCase(), // FORK_CREATED -> fork_created
-                price,
-                offeredPrice,
-                isRead,
-                expiresAt,
-                createdAt,
-                postId
+                n.getId(),
+                n.getTitle(),
+                n.getType().name().toLowerCase(),
+                n.isRead(),
+                n.getCreatedAt(),
+                n.getPost() != null ? n.getPost().getId() : null,
+                n.getFork() != null ? n.getFork().getId() : null
         );
     }
 }
