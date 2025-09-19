@@ -70,7 +70,11 @@ public class PaymentServiceImpl implements PaymentService {
         if (result.success()) {
             savedPayment.approve();
             post.markAsSold();
-            log.info("즉시구매 성공 - paymentId: {}", savedPayment.getId());
+
+            // 기프티콘 소유주를 구매자로 변경
+            post.getGifticon().transferOwnership(buyer);
+
+            log.info("즉시구매 성공 - paymentId: {}, 새 소유주: {}", savedPayment.getId(), buyer.getEmail());
         } else {
             savedPayment.fail();
             log.error("즉시구매 실패 - paymentId: {}, 사유: {}", savedPayment.getId(), result.message());
