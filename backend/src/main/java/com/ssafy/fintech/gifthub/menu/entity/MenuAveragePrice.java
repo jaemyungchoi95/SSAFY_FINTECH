@@ -19,8 +19,10 @@ public class MenuAveragePrice {
 
     private LocalDate date;
 
-    private int average_price;
+    @Column(name = "average_price")
+    private int averagePrice;
 
+    @Column(name = "trade_count")
     private int tradeCount;
 
     @ManyToOne(fetch = FetchType.LAZY)
