@@ -31,8 +31,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
-@Transactional
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class GifticonServiceImpl implements GifticonService {
 
     private final GifticonRepository gifticonRepository;
@@ -70,7 +70,6 @@ public class GifticonServiceImpl implements GifticonService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public SliceResponseDto<GifticonDto> getGifticons(
             Long userId,
             String cursor,
@@ -116,7 +115,6 @@ public class GifticonServiceImpl implements GifticonService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<GifticonDto> getMyGifticonsByBrand(Long userId, String brandName) {
         List<GifticonQueryResultDto> queryResults = gifticonRepository.findByUserIdAndBrandName(userId, brandName);
 
