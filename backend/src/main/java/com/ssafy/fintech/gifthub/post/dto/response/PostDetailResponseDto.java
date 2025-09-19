@@ -13,6 +13,7 @@ import java.util.List;
  */
 public record PostDetailResponseDto(
         Long postId,
+        String sellerName,
         String menuImageUrl,
         String menuName,
         String menuDescription,
@@ -34,6 +35,7 @@ public record PostDetailResponseDto(
         Menu menu = post.getGifticon().getMenu();
         return new PostDetailResponseDto(
                 post.getId(),
+                post.getSeller().getName(),
                 menuImageUrl,
                 menu.getName(),
                 menu.getDescription(),
