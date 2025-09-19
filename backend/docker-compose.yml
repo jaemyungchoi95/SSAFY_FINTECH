@@ -17,8 +17,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
-    networks:
-      - gifthub-network
 
   redis:
     image: redis:7-alpine
@@ -35,8 +33,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
-    networks:
-      - gifthub-network
 
   spring-app:
     build: .
@@ -54,13 +50,7 @@ services:
       redis:
         condition: service_healthy
     restart: unless-stopped
-    networks:
-      - gifthub-network
 
 volumes:
   mysql_data:
   redis_data:
-
-networks:
-  gifthub-network:
-    driver: bridge
