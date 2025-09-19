@@ -31,6 +31,7 @@ public class SecurityConfig {
             , "/api/gifticons"
             , "/api/posts/**"
             , "/api/posts/brand/**"
+            , "/api/menus"
     };
 
     // OAuth2 전용 엔드포인트
