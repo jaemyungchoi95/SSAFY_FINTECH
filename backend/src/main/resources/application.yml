@@ -32,7 +32,8 @@ spring:
             client-id: ${SSAFY_CLIENT_ID}
             client-secret: ${SSAFY_CLIENT_SECRET}
             authorization-grant-type: authorization_code
-            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+#            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            redirect-uri: "https://gift-hub.store/login/oauth2/code/ssafy"
             scope: email, name
             provider: ssafy
         provider:
