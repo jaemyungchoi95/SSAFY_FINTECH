@@ -24,7 +24,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     private final JwtUtil jwtUtil;
     private final UserService userService;
 
-    @Value("${app.frontend.url:http://localhost:3000}")
+    @Value("${app.frontend.url}")
     private String frontendUrl;
 
     @Override
@@ -43,7 +43,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         log.info("OAuth2 로그인 성공 - DB ID: {}, 이메일: {}, 이름: {} 토큰: {}",
                 user.getId(), user.getEmail(), user.getName(), accessToken);
 
-        String targetUrl = UriComponentsBuilder.fromUriString(frontendUrl + "/login/success")
+        String targetUrl = UriComponentsBuilder.fromUriString(frontendUrl + "/")
                 .queryParam("accessToken", accessToken)
                 .queryParam("userId", user.getId())
                 .queryParam("userName", user.getName())

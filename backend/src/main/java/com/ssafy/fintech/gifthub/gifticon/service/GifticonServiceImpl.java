@@ -32,6 +32,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class GifticonServiceImpl implements GifticonService {
 
     private final GifticonRepository gifticonRepository;
@@ -70,7 +71,6 @@ public class GifticonServiceImpl implements GifticonService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public SliceResponseDto<GifticonDto> getGifticons(
             Long userId,
             String cursor,
@@ -105,11 +105,25 @@ public class GifticonServiceImpl implements GifticonService {
         if (queryResults.size() == limit) {
             GifticonQueryResultDto lastItem = queryResults.get(queryResults.size() - 1);
             switch (status) {
-                case AVAILABLE, USED -> nextCursor = CursorTokenUtil.encodeExpiry(lastItem.getExpiresAt(), lastItem.getGifticonId());
-                case FOR_SALE -> nextCursor = CursorTokenUtil.encodeLatest(lastItem.getCreatedAt(), lastItem.getPostId());
+                case AVAILABLE, USED ->
+                        nextCursor = CursorTokenUtil.encodeExpiry(lastItem.getExpiresAt(), lastItem.getGifticonId());
+                case FOR_SALE ->
+                        nextCursor = CursorTokenUtil.encodeLatest(lastItem.getCreatedAt(), lastItem.getPostId());
             }
         }
 
         return SliceResponseDto.of(nextCursor, gifticonDtos);
+    }
+
+    @Override
+    public List<GifticonDto> getMyGifticonsByBrand(Long userId, String brandName) {
+        List<GifticonQueryResultDto> queryResults = gifticonRepository.findByUserIdAndBrandName(userId, brandName);
+
+        return queryResults.stream()
+                .map(dto -> {
+                    String presignedUrl = s3Service.getPresignedUrl(dto.getBucket(), dto.getS3Key());
+                    return GifticonDto.from(dto, presignedUrl);
+                })
+                .collect(Collectors.toList());
     }
 }

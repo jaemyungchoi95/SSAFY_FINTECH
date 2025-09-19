@@ -21,6 +21,8 @@ import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.util.List;
+
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -67,5 +69,13 @@ public class GifticonController {
         GifticonStatus status = GifticonStatus.from(statusString);
         SliceResponseDto<GifticonDto> sliceResponseDto = gifticonService.getGifticons(userId, cursor, limit, status);
         return ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "기프티콘 목록 조회에 성공하였습니다.", sliceResponseDto));
+    }
+
+    @GetMapping("/brand")
+    public ResponseEntity<ApiResponse<List<GifticonDto>>> getMyGifticonsByBrand(
+            @UserId Long userId,
+            @RequestParam(name = "brand") String brandName) {
+        List<GifticonDto> gifticonDtos = gifticonService.getMyGifticonsByBrand(userId, brandName);
+        return ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "특정 브랜드의 내가 가진 기프티콘 목록 조회에 성공했습니다.", gifticonDtos));
     }
 }

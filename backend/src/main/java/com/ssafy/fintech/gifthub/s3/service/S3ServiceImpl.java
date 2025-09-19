@@ -71,8 +71,31 @@ public class S3ServiceImpl implements S3Service {
             throw CustomException.of(ErrorCode.PRESIGNED_URL_GENERATION_ERROR);
         }
     }
+
     @Override
     public void deleteFile(String objectKey) {
         amazonS3Client.deleteObject(bucket, objectKey);
     }
+
+    @Override
+    @Transactional
+    public S3UploadDto uploadWithKey(MultipartFile multipartFile, String s3Key) {
+        ObjectMetadata metadata = new ObjectMetadata();
+        metadata.setContentLength(multipartFile.getSize());
+        metadata.setContentType(multipartFile.getContentType());
+
+        try {
+            amazonS3Client.putObject(bucket, s3Key, multipartFile.getInputStream(), metadata);
+        } catch (IOException e) {
+            throw CustomException.of(ErrorCode.S3_UPLOAD_ERROR);
+        }
+        String fileUrl = amazonS3Client.getUrl(bucket, s3Key).toString();
+
+        return S3UploadDto.builder()
+            .bucket(bucket)
+            .s3Key(s3Key)
+            .fileUrl(fileUrl)
+            .build();
+    }
+
 }
