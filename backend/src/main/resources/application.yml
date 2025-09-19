@@ -61,6 +61,9 @@ app:
     url: ${FRONTEND_URL}
   backend:
     url: ${BACKEND_URL}
+  welcome:
+    bonus:
+      amount: 100000
 
 openai:
   api:

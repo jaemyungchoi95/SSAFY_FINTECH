@@ -60,4 +60,35 @@ public class Post {
     public void updatePrice(int newPrice) {
         this.price = newPrice;
     }
+
+    public void markAsSold() {
+        this.isActive = false;
+    }
+
+    public void addOfferedPrice(int amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("추가할 금액은 0보다 커야 합니다.");
+        }
+        this.totalOfferedPrice += amount;
+    }
+
+    public void deductOfferedPrice(int amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("차감할 금액은 0보다 커야 합니다.");
+        }
+        if (this.totalOfferedPrice < amount) {
+            throw new IllegalArgumentException("에스크로 잔액이 부족합니다.");
+        }
+        this.totalOfferedPrice -= amount;
+    }
+
+    public int getEscrowBalance() {
+        return this.totalOfferedPrice;
+    }
+
+    public void validateEscrowBalance() {
+        if (this.totalOfferedPrice < 0) {
+            throw new IllegalStateException("에스크로 잔액이 음수가 될 수 없습니다: " + this.totalOfferedPrice);
+        }
+    }
 }
