@@ -49,7 +49,7 @@ public class MenuServiceImpl implements MenuService {
         List<MenuAveragePrice> recentPrices = menuAveragePriceRepository.findRecent7ByMenuId(menu.getId());
         Collections.reverse(recentPrices); // 오래된 순으로 정렬
         List<PriceHistoryDto> history = recentPrices.stream()
-                .map(price -> PriceHistoryDto.of(price.getDate(), price.getAverage_price()))
+                .map(price -> PriceHistoryDto.of(price.getDate(), price.getAveragePrice()))
                 .collect(Collectors.toList());
 
         // TODO: AI 추천 가격 결정 필요

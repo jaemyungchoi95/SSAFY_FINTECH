@@ -34,7 +34,7 @@ public class PriceUpdateScheduler {
             menuRepository.findFirstByMenuNameAndBrandName(menuName, brandName).ifPresent(menu -> {
                 int averagePrice = priceInfo.getTotalPrice() / priceInfo.getTradeCount();
                 MenuAveragePrice menuAveragePrice = MenuAveragePrice.builder()
-                    .average_price(averagePrice)
+                    .averagePrice(averagePrice)
                     .date(LocalDate.now().minusDays(1))
                     .tradeCount(priceInfo.getTradeCount())
                     .menu(menu)
