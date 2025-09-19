@@ -69,6 +69,7 @@ public class MenuServiceImpl implements MenuService {
     }
 
     @Override
+    @Transactional
     public void createMenu(MultipartFile file, CreateMenuRequestDto requestDto) {
         S3UploadDto s3UploadDto = s3Service.uploadWithKey(file, requestDto.getS3_key());
 
