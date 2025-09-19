@@ -44,6 +44,8 @@ public class ForkServiceImpl implements ForkService {
     @Override
     public OfferPurchaseResponseDto createOffer(Long buyerUserId, Long postId, OfferPurchaseRequestDto request) {
 
+        processExpiredOffers();
+
         log.info("가격제안 생성 시작 - postId: {}, buyerUserId: {}, offerPrice: {}",
                 postId, buyerUserId, request.offerPrice());
 
@@ -97,6 +99,7 @@ public class ForkServiceImpl implements ForkService {
     @Transactional
     @Override
     public PaymentActionResponseDto approveOffer(Long forkId, Long sellerUserId) {
+        processExpiredOffers();
 
         log.info("제안 수락 시작 - forkId: {}, sellerUserId: {}", forkId, sellerUserId);
 
@@ -132,6 +135,9 @@ public class ForkServiceImpl implements ForkService {
             // 포스트를 판매 완료로 마킹
             fork.getPost().markAsSold();
 
+            // 기프티콘 소유주를 구매자로 변경
+            fork.getPost().getGifticon().transferOwnership(fork.getBuyer());
+
             // 다른 모든 PENDING 제안들을 자동으로 거절하고 환불
             refundOtherPendingOffers(fork.getPost(), fork);
 
@@ -149,6 +155,8 @@ public class ForkServiceImpl implements ForkService {
     @Transactional
     @Override
     public PaymentActionResponseDto rejectOffer(Long forkId, Long sellerUserId) {
+        processExpiredOffers();
+
         log.info("제안 거절 시작 - forkId: {}, sellerUserId: {}", forkId, sellerUserId);
 
         Fork fork = forkRepository.findById(forkId)
