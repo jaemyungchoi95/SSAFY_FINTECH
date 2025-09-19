@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/menu")
+@RequestMapping("/api/menus")
 public class MenuController {
 
     private final MenuService menuService;
