@@ -26,7 +26,7 @@ public class OcrService {
     private final WebClient webClient;
     private final ObjectMapper objectMapper;
     private final S3Service s3Service;
-    private static final String openaiApiModel = "gpt-5";
+    private static final String openaiApiModel = "gpt-5-nano";
 
     public Mono<GifticonOcrDto> extractGifticonInfo(MultipartFile file) {
         return Mono.fromCallable(() -> {
