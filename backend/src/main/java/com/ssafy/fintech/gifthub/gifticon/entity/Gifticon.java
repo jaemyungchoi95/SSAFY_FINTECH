@@ -69,4 +69,12 @@ public class Gifticon {
         }
         this.status = GifticonStatus.USED;
     }
+
+    public void transferOwnership(User newOwner) {
+        if (this.status != GifticonStatus.FOR_SALE) {
+            throw CustomException.of(ErrorCode.INVALID_GIFTICON_STATE);
+        }
+        this.user = newOwner;
+        this.status = GifticonStatus.AVAILABLE;
+    }
 }

@@ -2,9 +2,11 @@ package com.ssafy.fintech.gifthub.user.service;
 
 import com.ssafy.fintech.gifthub.auth.service.CustomOAuth2User;
 import com.ssafy.fintech.gifthub.user.entity.User;
+import com.ssafy.fintech.gifthub.user.event.UserRegisteredEvent;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional
@@ -26,12 +29,17 @@ public class UserServiceImpl implements UserService {
                 .map(existingUser -> {
                     log.info("기존 사용자 로그인: {}", email);
                     existingUser.updateProfile(name, email);
+                    // 기존 사용자 로그인 이벤트 발행
+                    eventPublisher.publishEvent(UserRegisteredEvent.existingUser(existingUser));
                     return existingUser; // 영속 상태 변경이라 save 생략 가능(JPA flush 시 반영)
                 })
                 .orElseGet(() -> {
                     log.info("신규 사용자 회원가입: {}", email);
                     User newUser = User.createForSso(email, name); // ← 팩토리 사용
-                    return userRepository.save(newUser);
+                    User savedUser = userRepository.save(newUser);
+                    // 신규 사용자 등록 이벤트 발행 (가입 축하 보너스 지급을 위해)
+                    eventPublisher.publishEvent(UserRegisteredEvent.newUser(savedUser));
+                    return savedUser;
                 });
     }
 }

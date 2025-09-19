@@ -1,21 +1,46 @@
 spring:
+  # 테스트용 H2 인메모리 데이터베이스 설정
   datasource:
-    url: jdbc:h2:mem:testdb
-    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     username: sa
-    password: 
+    password:
+    driver-class-name: org.h2.Driver
+
   jpa:
     hibernate:
       ddl-auto: create-drop
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
-        format_sql: true
+        format_sql: false
+        dialect: org.hibernate.dialect.H2Dialect
     database-platform: org.hibernate.dialect.H2Dialect
-  h2:
-    console:
-      enabled: true
 
+  # Redis 테스트 설정 (사용하지 않으면 무시)
+  data:
+    redis:
+      host: localhost
+      port: 6370 # 일반적이지 않은 포트로 설정하여 실제 Redis와 충돌 방지
+
+# 테스트용 애플리케이션 설정
+app:
+  jwt:
+    issuer: gifthub-test
+    hmac-secret: test-secret-key-for-jwt-token-generation-in-test-environment
+    access-exp-seconds: 3600
+  frontend:
+    url: http://localhost:3000
+  backend:
+    url: http://localhost:8080
+  welcome:
+    bonus:
+      amount: 100000
+
+# 로깅 설정 (테스트 시 노이즈 줄이기)
 logging:
   level:
-    org.springframework.security: DEBUG
+    com.ssafy.fintech.gifthub: DEBUG
+    org.springframework.security: WARN
+    org.springframework.security.oauth2: WARN
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
