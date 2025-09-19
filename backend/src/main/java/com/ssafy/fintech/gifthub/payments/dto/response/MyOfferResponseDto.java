@@ -1,5 +1,6 @@
 package com.ssafy.fintech.gifthub.payments.dto.response;
 
+import com.ssafy.fintech.gifthub.forks.entity.Fork;
 import com.ssafy.fintech.gifthub.payments.entity.Payment;
 
 import java.time.LocalDateTime;
@@ -14,9 +15,11 @@ public record MyOfferResponseDto(
         int offerPrice,
         int originalPrice,
         String status,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        String brandName,
+        String s3ImageUrl
 ) {
-    public static MyOfferResponseDto of(Payment payment) {
+    public static MyOfferResponseDto of(Payment payment, String s3ImageUrl) {
         return new MyOfferResponseDto(
                 payment.getPost().getId(),
                 payment.getFork() != null ? payment.getFork().getId() : null,
@@ -24,11 +27,13 @@ public record MyOfferResponseDto(
                 payment.getFinalPrice(),
                 payment.getPost().getPrice(),
                 payment.getStatus().name(),
-                payment.getCreatedAt()
+                payment.getCreatedAt(),
+                payment.getPost().getGifticon().getMenu().getBrand().getName(),
+                s3ImageUrl
         );
     }
 
-    public static MyOfferResponseDto fromFork(com.ssafy.fintech.gifthub.forks.entity.Fork fork) {
+    public static MyOfferResponseDto fromFork(Fork fork, String s3ImageUrl) {
         return new MyOfferResponseDto(
                 fork.getPost().getId(),
                 fork.getId(),
@@ -36,7 +41,9 @@ public record MyOfferResponseDto(
                 fork.getOfferedPrice(),
                 fork.getPost().getPrice(),
                 fork.getStatus().name(),
-                fork.getCreatedAt()
+                fork.getCreatedAt(),
+                fork.getPost().getGifticon().getMenu().getBrand().getName(),
+                s3ImageUrl
         );
     }
 }

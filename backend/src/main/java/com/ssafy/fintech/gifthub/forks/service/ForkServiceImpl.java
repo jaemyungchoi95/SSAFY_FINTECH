@@ -18,6 +18,7 @@ import com.ssafy.fintech.gifthub.post.entity.Post;
 import com.ssafy.fintech.gifthub.post.repository.PostRepository;
 import com.ssafy.fintech.gifthub.user.entity.User;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
+import com.ssafy.fintech.gifthub.s3.service.S3Service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
@@ -39,6 +40,7 @@ public class ForkServiceImpl implements ForkService {
     private final PostRepository postRepository;
     private final UserRepository userRepository;
     private final BankingSystemUtil bankingSystemUtil;
+    private final S3Service s3Service;
 
     @Transactional
     @Override
@@ -310,7 +312,16 @@ public class ForkServiceImpl implements ForkService {
 
         // 응답 데이터 변환
         List<MyOfferResponseDto> responses = forks.stream()
-                .map(MyOfferResponseDto::fromFork)
+                .map(fork -> {
+                    String s3ImageUrl = null;
+                    if (fork.getPost().getGifticon().getS3Image() != null) {
+                        s3ImageUrl = s3Service.getPresignedUrl(
+                                fork.getPost().getGifticon().getS3Image().getBucket(),
+                                fork.getPost().getGifticon().getS3Image().getS3Key()
+                        );
+                    }
+                    return MyOfferResponseDto.fromFork(fork, s3ImageUrl);
+                })
                 .toList();
 
         // 다음 커서 생성
