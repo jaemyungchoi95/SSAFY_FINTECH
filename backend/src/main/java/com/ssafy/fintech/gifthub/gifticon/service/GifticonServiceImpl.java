@@ -42,6 +42,7 @@ public class GifticonServiceImpl implements GifticonService {
     private final S3Service s3Service;
 
     @Override
+    @Transactional
     public void saveGifticon(GifticonOcrDto ocrDto, Long userId, S3Image s3Image) {
         Menu menu = menuRepository.findFirstByMenuNameAndBrandName(ocrDto.getTitle(), ocrDto.getBrand())
                 .orElseThrow(() -> CustomException.of(ErrorCode.BRAND_TITLE_NOT_MATCHED));
