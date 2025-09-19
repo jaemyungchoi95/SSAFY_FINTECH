@@ -36,17 +36,23 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     public NotificationResponseDto createNotification(Long recipientUserId, String title, String body,
                                                       NotificationType type, Long postId, Long forkId) {
+        // 수신자 조회 (없으면 예외 발생)
         User recipient = userRepository.findById(recipientUserId)
                 .orElseThrow(() -> CustomException.of(ErrorCode.USER_NOT_FOUND));
-        Post post = postId != null ? postRepository.findById(postId).orElse(null) : null;
-        // Fork 연관관계가 필요하다면 forkRepository도 주입받아 사용
 
-        Notification notification = Notification.of(title, body, type, recipient, post, null); // fork는 null 처리
-        notificationRepository.save(notification);
+        // Post 연관관계 처리 (nullable)
+        Post post = postId != null ? postRepository.findById(postId).orElse(null) : null;
+
+        // Notification 엔티티 생성 (fork는 아직 null 처리)
+        Notification notification = Notification.of(title, body, type, recipient, post, null);
+
+        // DB에 저장하고 반환된 엔티티를 사용해야 id 값이 세팅됨
+        Notification saved = notificationRepository.save(notification);
 
         log.info("알림 생성 완료 - recipientId: {}, type: {}, title: {}", recipientUserId, type, title);
 
-        return NotificationResponseDto.from(notification);
+        // 저장된 엔티티 기반으로 DTO 변환 후 반환
+        return NotificationResponseDto.from(saved);
     }
 
     @Override
@@ -71,8 +77,7 @@ public class NotificationServiceImpl implements NotificationService {
                 .map(NotificationResponseDto::from)
                 .toList();
 
-        return Notificatio
-        nListResponseDto.of(nextCursor, limit, notificationDtos);
+        return NotificationListResponseDto.of(nextCursor, limit, notificationDtos);
     }
 
     @Override
