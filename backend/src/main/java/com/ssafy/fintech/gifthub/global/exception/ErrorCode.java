@@ -30,7 +30,10 @@ public enum ErrorCode {
     PAYMENT_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "payment_failed", "PAYMENT_FAILED", "결제에 실패했습니다."),
     FORK_NOT_FOUND(HttpStatus.NOT_FOUND, "fork_not_found", "FORK_NOT_FOUND", "가격 제안을 찾을 수 없습니다."),
     FORK_ALREADY_PROCESSED(HttpStatus.BAD_REQUEST, "fork_already_processed", "FORK_ALREADY_PROCESSED", "이미 처리된 가격 제안입니다."),
-    DUPLICATE_OFFER(HttpStatus.BAD_REQUEST, "duplicate_offer", "DUPLICATE_OFFER", "이미 해당 상품에 제안을 보냈습니다.");
+    DUPLICATE_OFFER(HttpStatus.BAD_REQUEST, "duplicate_offer", "DUPLICATE_OFFER", "이미 해당 상품에 제안을 보냈습니다."),
+    REDIS_KEY_NOT_FOUND(HttpStatus.NOT_FOUND, "redis_key_not_found", "REDIS_KEY_NOT_FOUND", "Redis에 등록되지 않은 Key값입니다."),
+    GIFTICON_ACCESS_DENIED(HttpStatus.UNAUTHORIZED, "gifticon_access_denied", "GIFTICON_ACCESS_DENIED", "기프티콘 접근이 허용되지 않습니다."),
+    USER_DELETED(HttpStatus.GONE, "user_deleted", "USER_DELETED", "삭제된 사용자입니다.");
 
     public final HttpStatus httpStatus;
     public final String typeSlug;
@@ -42,9 +45,5 @@ public enum ErrorCode {
         this.typeSlug = typeSlug;
         this.title = title;
         this.defaultDetail = defaultDetail;
-    }
-
-    public String typeUrl() {
-        return "/problems/" + typeSlug;
     }
 }
