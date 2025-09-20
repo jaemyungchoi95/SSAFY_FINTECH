@@ -1,15 +1,18 @@
 package com.ssafy.fintech.gifthub.post.service;
 
+import com.ssafy.fintech.gifthub.forks.entity.ForkStatus;
+import com.ssafy.fintech.gifthub.forks.repository.ForkRepository;
 import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
 import com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus;
 import com.ssafy.fintech.gifthub.gifticon.repository.GifticonRepository;
 import com.ssafy.fintech.gifthub.global.common.CursorTokenUtil;
+import com.ssafy.fintech.gifthub.global.common.SliceResponseDto;
 import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.post.dto.request.CreatePostRequestDto;
 import com.ssafy.fintech.gifthub.post.dto.request.UpdatePostRequestDto;
 import com.ssafy.fintech.gifthub.post.dto.response.PostDetailResponseDto;
-import com.ssafy.fintech.gifthub.global.common.SliceResponseDto;
+import com.ssafy.fintech.gifthub.post.dto.response.SimpleOfferResponseDto;
 import com.ssafy.fintech.gifthub.post.dto.response.SimplePostResponseDto;
 import com.ssafy.fintech.gifthub.post.entity.Post;
 import com.ssafy.fintech.gifthub.post.repository.PostRepository;
@@ -39,7 +42,7 @@ public class PostServiceImpl implements PostService {
     private final UserRepository userRepository;
     private final GifticonRepository gifticonRepository;
     private final S3Service s3Service;
-    // todo Offer 도메인 개발되고 주석풀기 private final OfferRepository offerRepository;
+    private final ForkRepository forkRepository;
 
     @Transactional
     @Override
@@ -212,13 +215,12 @@ public class PostServiceImpl implements PostService {
 
         // 만약 토큰이 존재하고, 판매자와 거래글 작성자가 일치할 경우 offer[]의 값을 넣어줌.
         if (userId != null && userId.equals(post.getSeller().getId())) {
-            // todo Offer 도메인 개발되고 주석풀기
-//            List<SimpleOfferResponseDto> offers = offerRepository
-//                    .findByPostIdAndStatus(postId, OfferStatus.PENDING)
-//                    .stream()
-//                    .map(SimpleOfferResponseDto::from)
-//                    .toList();
-//            return PostDetailResponseDto.of(post, peopleCount, menuImageUrl, offers);
+            List<SimpleOfferResponseDto> offers = forkRepository
+                    .findByPostAndStatus(post, ForkStatus.PENDING)
+                    .stream()
+                    .map(SimpleOfferResponseDto::from)
+                    .toList();
+            return PostDetailResponseDto.of(post, peopleCount, menuImageUrl, offers);
         }
 
         return PostDetailResponseDto.of(post, peopleCount, menuImageUrl);
