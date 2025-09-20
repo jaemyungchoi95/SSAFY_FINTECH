@@ -32,6 +32,11 @@ public class SecurityConfig {
             , "/api/posts/**"
             , "/api/posts/brand/**"
             , "/api/menus"
+            // Swagger UI 경로들
+            , "/swagger-ui/**"
+            , "/swagger-ui.html"
+            , "/api-docs/**"
+            , "/v3/api-docs/**"
     };
 
     // OAuth2 전용 엔드포인트
@@ -52,7 +57,7 @@ public class SecurityConfig {
                 // 퍼블릭 엔드포인트 (인증 없음)
                 .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                 // OAuth2 엔드포인트 (OAuth 처리)
-                .requestMatchers("/oauth2/**", "/login/**").permitAll()
+                .requestMatchers(OAUTH2_ENDPOINTS).permitAll()
                 // API 엔드포인트 (JWT 인증 필요)
                 .requestMatchers("/api/**").authenticated()
                 // 기타 경로

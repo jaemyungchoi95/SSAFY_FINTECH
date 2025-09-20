@@ -3,6 +3,9 @@ package com.ssafy.fintech.gifthub.menu.controller;
 import com.ssafy.fintech.gifthub.global.common.ApiResponse;
 import com.ssafy.fintech.gifthub.menu.dto.CreateMenuRequestDto;
 import com.ssafy.fintech.gifthub.menu.service.MenuService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,13 +15,17 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/menus")
+@Tag(name = "Menu", description = "메뉴 관리 API")
 public class MenuController {
 
     private final MenuService menuService;
 
+    @Operation(summary = "메뉴 등록 (개발자용)", description = "브랜드의 새로운 메뉴를 이미지와 함께 등록합니다.")
     @PostMapping
     public ResponseEntity<ApiResponse<?>> createMenu(
+        @Parameter(description = "메뉴 이미지 파일", required = true)
         @RequestPart("file") MultipartFile file,
+        @Parameter(description = "메뉴 등록 정보", required = true)
         @ModelAttribute CreateMenuRequestDto requestDto
     ) {
         menuService.createMenu(file, requestDto);
