@@ -1,8 +1,8 @@
 package com.ssafy.fintech.gifthub.gifticon.service;
 
 import com.ssafy.fintech.gifthub.gifticon.dto.GifticonDto;
-import com.ssafy.fintech.gifthub.gifticon.dto.GifticonStatusCountResponseDto;
 import com.ssafy.fintech.gifthub.gifticon.dto.GifticonQueryResultDto;
+import com.ssafy.fintech.gifthub.gifticon.dto.GifticonStatusCountResponseDto;
 import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
 import com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus;
 import com.ssafy.fintech.gifthub.gifticon.repository.GifticonRepository;
@@ -27,7 +27,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -50,7 +49,7 @@ public class GifticonServiceImpl implements GifticonService {
                 .orElseThrow(() -> CustomException.of(ErrorCode.USER_NOT_FOUND));
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        LocalDate expiresAt = LocalDate.parse(ocrDto.getExpiresAt(), formatter);
+        LocalDate expiresAt = LocalDate.parse(ocrDto.getExpiryDate(), formatter);
         S3Image managedS3Image = s3ImageRepository.save(s3Image);
         Gifticon gifticon = Gifticon.builder()
                 .user(user)
