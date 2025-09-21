@@ -46,10 +46,8 @@ public class GifticonController {
             @RequestPart("file") MultipartFile file) {
         return ocrService.extractGifticonInfo(file) // 기프티콘 정보 추출
             .flatMap(ocrDto -> Mono.fromCallable(() -> {
-                log.info("기프티콘 추출 정보: {}", ocrDto);
-
                 // S3에 이미지 업로드
-                String dirName = "user-" + userId + "/" + ocrDto.getBrand();
+                String dirName = "user-" + userId + "/" + ocrDto.brandName();
                 S3UploadDto s3Info = s3Service.upload(file, dirName);
                 log.info("S3 이미지 저장 성공, URL = {}", s3Info.getFileUrl());
 
