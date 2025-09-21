@@ -1,85 +1,103 @@
 package com.ssafy.fintech.gifthub.notification.service;
 
 import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
-import com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus;
 import com.ssafy.fintech.gifthub.gifticon.repository.GifticonRepository;
-import com.ssafy.fintech.gifthub.notification.event.GifticonExpireSoonEvent;
+import com.ssafy.fintech.gifthub.notification.entity.NotificationType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
 
 @Slf4j(topic = "GifticonExpiryService")
 @Service
-@Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class GifticonExpiryService {
 
     private final GifticonRepository gifticonRepository;
-    private final ApplicationEventPublisher eventPublisher;
+    private final IntegratedNotificationService integratedNotificationService;
 
+    /**
+     *  7일전, 1일전 만료 알림만 처리
+     */
+    @Transactional(readOnly = true)
     public void checkAndNotifyExpiringGifticons() {
-        LocalDate today = LocalDate.now();
-        LocalDate sevenDaysLater = today.plusDays(7);
-        LocalDate oneDayLater = today.plusDays(1);
+        log.info("기프티콘 만료 임박 알림 처리 시작");
 
-        log.info("기프티콘 만료 알림 체크 시작 - 오늘: {}", today);
+        // 7일 후 만료 알림
+        sendExpiryNotificationsForDate(7, "7일");
 
-        // 7일 후 만료되는 기프티콘 체크
-        checkExpiringGifticons(sevenDaysLater, 7);
-        
-        // 1일 후 만료되는 기프티콘 체크
-        checkExpiringGifticons(oneDayLater, 1);
+        // 1일 후 만료 알림 (내일 만료)
+        sendExpiryNotificationsForDate(1, "1일");
 
-        log.info("기프티콘 만료 알림 체크 완료");
+        log.info("기프티콘 만료 임박 알림 처리 완료");
     }
 
-    private void checkExpiringGifticons(LocalDate expiryDate, int daysUntilExpiry) {
-        int page = 0;
-        int size = 100; // 배치 크기
-        
-        while (true) {
-            Pageable pageable = PageRequest.of(page, size);
-            List<Gifticon> expiringSoonGifticons = gifticonRepository.findExpiringGifticons(
-                    expiryDate, GifticonStatus.AVAILABLE, pageable);
+    /**
+     *  특정 일수 후 만료되는 기프티콘들에 대해 알림 발송
+     */
+    private void sendExpiryNotificationsForDate(int daysFromNow, String displayDays) {
+        LocalDate targetDate = LocalDate.now().plusDays(daysFromNow);
+        List<Gifticon> expiringSoonGifticons = gifticonRepository.findExpiringGifticons(targetDate);
 
-            if (expiringSoonGifticons.isEmpty()) {
-                break;
+        log.info("{}후 만료 기프티콘 {}개 발견", displayDays, expiringSoonGifticons.size());
+
+        for (Gifticon gifticon : expiringSoonGifticons) {
+            try {
+                String menuName = gifticon.getMenu().getName();
+                String brandName = gifticon.getMenu().getBrand().getName();
+
+                String title = String.format("%s %s", brandName, menuName);
+                String body = generateExpiryMessage(daysFromNow);
+
+                integratedNotificationService.sendNotification(
+                        gifticon.getUser().getId(),
+                        title,
+                        body,
+                        NotificationType.GIFTICON_EXPIRE_SOON,
+                        null, // postId 없음
+                        null  // forkId 없음
+                );
+
+                log.info("{}후 만료 알림 발송 완료 - gifticonId: {}, userId: {}, menu: {}",
+                        displayDays, gifticon.getId(), gifticon.getUser().getId(), menuName);
+
+            } catch (Exception e) {
+                log.error("{}후 만료 알림 발송 실패 - gifticonId: {}, error: {}",
+                        displayDays, gifticon.getId(), e.getMessage());
             }
-
-            log.info("{}일 후 만료 기프티콘 {}개 발견", daysUntilExpiry, expiringSoonGifticons.size());
-
-            for (Gifticon gifticon : expiringSoonGifticons) {
-                try {
-                    publishExpiryEvent(gifticon, daysUntilExpiry);
-                } catch (Exception e) {
-                    log.error("기프티콘 만료 이벤트 발행 실패 - gifticonId: {}, error: {}", 
-                            gifticon.getId(), e.getMessage());
-                }
-            }
-
-            page++;
         }
     }
 
-    private void publishExpiryEvent(Gifticon gifticon, int daysUntilExpiry) {
-        GifticonExpireSoonEvent event = new GifticonExpireSoonEvent(
-                gifticon.getId(),
-                gifticon.getUser().getId(),
-                gifticon.getMenu().getName(),
-                gifticon.getExpiresAt(),
-                daysUntilExpiry
-        );
+    /**
+     *  만료 일수에 따른 메시지 생성
+     */
+    private String generateExpiryMessage(int daysFromNow) {
+        return switch (daysFromNow) {
+            case 7 -> "기프티콘이 7일 후 만료됩니다. 미리 계획을 세워보세요!";
+            case 1 -> "기프티콘이 내일 만료됩니다! 오늘 꼭 사용하세요!";
+            default -> String.format("기프티콘이 %d일 후 만료됩니다.", daysFromNow);
+        };
+    }
 
-        eventPublisher.publishEvent(event);
-        
-        log.debug("기프티콘 만료 이벤트 발행 - gifticonId: {}, userId: {}, daysUntilExpiry: {}", 
-                gifticon.getId(), gifticon.getUser().getId(), daysUntilExpiry);
+    /**
+     *  D-Day 계산 (현재는 미사용, 필요시 활용)
+     */
+    private long getDaysUntilExpiry(LocalDate expiresAt) {
+        return Period.between(LocalDate.now(), expiresAt).getDays();
+    }
+
+    /**
+     *  특정 기간 범위의 만료 기프티콘 조회 (관리용)
+     */
+    @Transactional(readOnly = true)
+    public List<Gifticon> getExpiringGifticonsInRange(int startDays, int endDays) {
+        LocalDate startDate = LocalDate.now().plusDays(startDays);
+        LocalDate endDate = LocalDate.now().plusDays(endDays);
+
+        return gifticonRepository.findExpiringGifticonsBetween(startDate, endDate);
     }
 }
