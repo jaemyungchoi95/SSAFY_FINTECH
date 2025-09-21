@@ -30,7 +30,7 @@ public class OcrService {
     private final S3Service s3Service;
     private final BrandRepository brandRepository;
 
-    private static final String OPENAI_API_MODEL = "gpt-5";
+    private static final String OPENAI_API_MODEL = "gpt-5-mini";
 
     public Mono<GifticonOcrDto> extractGifticonInfo(MultipartFile file) {
         log.info("기프티콘 OCR 분석 시작 - 파일명: {}, 크기: {} bytes", file.getOriginalFilename(), file.getSize());
