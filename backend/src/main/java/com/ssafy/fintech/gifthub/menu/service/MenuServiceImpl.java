@@ -1,5 +1,6 @@
 package com.ssafy.fintech.gifthub.menu.service;
 
+import com.ssafy.fintech.gifthub.ai.service.AiService;
 import com.ssafy.fintech.gifthub.brand.entity.Brand;
 import com.ssafy.fintech.gifthub.brand.repository.BrandRepository;
 import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
@@ -40,6 +41,7 @@ public class MenuServiceImpl implements MenuService {
     private final S3Service s3Service;
     private final GifticonRepository gifticonRepository;
     private final MenuAveragePriceRepository menuAveragePriceRepository;
+    private final AiService aiService;
 
     @Override
     public PriceHistoryResponseDto getPriceHistory(Long userId, Long gifticonId) {
@@ -63,8 +65,7 @@ public class MenuServiceImpl implements MenuService {
                 .map(price -> PriceHistoryDto.of(price.getDate(), price.getAveragePrice()))
                 .collect(Collectors.toList());
 
-        // TODO: AI 추천 가격 결정 필요
-        int aiRecommendPrice = 0;
+        int aiRecommendPrice = aiService.recommendPrice(history, gifticon.getExpiresAt(), gifticon.getMenu().getPrice());
         return PriceHistoryResponseDto.of(todayAveragePrice, aiRecommendPrice, history);
     }
 
