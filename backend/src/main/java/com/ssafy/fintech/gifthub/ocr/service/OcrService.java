@@ -22,7 +22,7 @@ import java.util.List;
 
 @Slf4j
 @Service
-@Transactional
+@Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class OcrService {
 
@@ -32,7 +32,6 @@ public class OcrService {
 
     private static final String OPENAI_API_MODEL = "gpt-5";
 
-    @Transactional(readOnly = true)
     public Mono<GifticonOcrDto> extractGifticonInfo(MultipartFile file) {
         log.info("기프티콘 OCR 분석 시작 - 파일명: {}, 크기: {} bytes", file.getOriginalFilename(), file.getSize());
         return Mono.fromCallable(() -> {
