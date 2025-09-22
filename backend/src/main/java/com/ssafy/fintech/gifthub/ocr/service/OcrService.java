@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
 
 import java.io.IOException;
@@ -77,7 +78,11 @@ public class OcrService {
                             .contentType(MediaType.APPLICATION_JSON)
                             .bodyValue(requestDto)
                             .retrieve()
-                            .bodyToMono(OcrResponseDto.class);
+                            .bodyToMono(OcrResponseDto.class)
+                            .onErrorMap(e -> {
+                                log.error("External OCR API call failed: {}", e.getMessage());
+                                return CustomException.of(ErrorCode.EXTERNAL_OCR_API_ERROR);
+                            });
                 })
                 .flatMap(response -> {
                     try {
@@ -87,6 +92,7 @@ public class OcrService {
                         GifticonOcrDto gifticonOcrDto = localObjectMapper.readValue(content, GifticonOcrDto.class);
                         log.info("기프티콘 추출 정보 = {}", gifticonOcrDto);
                         if (!isValidOcrDto(gifticonOcrDto)) {
+                            log.info("invalid ocr result");
                             return Mono.error(CustomException.of(ErrorCode.OCR_FAILED));
                         }
                         return Mono.just(gifticonOcrDto);
