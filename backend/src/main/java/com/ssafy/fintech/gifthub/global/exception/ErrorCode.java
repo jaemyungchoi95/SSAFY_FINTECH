@@ -34,8 +34,11 @@ public enum ErrorCode {
     FCM_TOKEN_NOT_FOUND(HttpStatus.NOT_FOUND, "fcm_token_not_found", "FCM_TOKEN_NOT_FOUND", "FCM 토큰을 찾을 수 없습니다."),
     FCM_SEND_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "fcm_send_failed", "FCM_SEND_FAILED", "FCM 메시지 발송에 실패했습니다."),
     FCM_INITIALIZATION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "fcm_initialization_failed", "FCM_INITIALIZATION_FAILED", "Firebase 초기화에 실패했습니다."),
-    NOTIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "notification_not_found", "NOTIFICATION_NOT_FOUND", "알림을 찾을 수 없습니다.");
-
+    NOTIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "notification_not_found", "NOTIFICATION_NOT_FOUND", "알림을 찾을 수 없습니다."),
+    REDIS_KEY_NOT_FOUND(HttpStatus.NOT_FOUND, "redis_key_not_found", "REDIS_KEY_NOT_FOUND", "Redis에 등록되지 않은 Key값입니다."),
+    GIFTICON_ACCESS_DENIED(HttpStatus.UNAUTHORIZED, "gifticon_access_denied", "GIFTICON_ACCESS_DENIED", "기프티콘 접근이 허용되지 않습니다."),
+    USER_DELETED(HttpStatus.GONE, "user_deleted", "USER_DELETED", "삭제된 사용자입니다."),
+    BRAND_NOT_FOUND(HttpStatus.NOT_FOUND, "brand_not_found", "BRAND_NOT_FOUND", "브랜드를 찾을 수 없습니다.");
 
     public final HttpStatus httpStatus;
     public final String typeSlug;

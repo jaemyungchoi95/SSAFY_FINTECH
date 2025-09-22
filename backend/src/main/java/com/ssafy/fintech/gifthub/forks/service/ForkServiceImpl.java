@@ -22,6 +22,7 @@ import com.ssafy.fintech.gifthub.post.entity.Post;
 import com.ssafy.fintech.gifthub.post.repository.PostRepository;
 import com.ssafy.fintech.gifthub.user.entity.User;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
+import com.ssafy.fintech.gifthub.s3.service.S3Service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -45,6 +46,7 @@ public class ForkServiceImpl implements ForkService {
     private final UserRepository userRepository;
     private final BankingSystemUtil bankingSystemUtil;
     private final ApplicationEventPublisher eventPublisher; //  이벤트 발행을 위한 의존성 추가
+    private final S3Service s3Service;
 
     @Transactional
     @Override
@@ -108,6 +110,29 @@ public class ForkServiceImpl implements ForkService {
         ));
 
         return OfferPurchaseResponseDto.of(fork);
+    }
+
+    /**
+     * 만료된 제안들을 자동으로 처리
+     */
+    @Transactional
+    public void processExpiredOffers() {
+        List<Fork> expiredOffers = forkRepository.findPendingOffers();
+
+        for (Fork expiredFork : expiredOffers) {
+            // 환불 처리
+            boolean refundResult = bankingSystemUtil.addBalance(expiredFork.getBuyer(), expiredFork.getOfferedPrice());
+            if (refundResult) {
+                // 에스크로에서 차감
+                expiredFork.getPost().deductOfferedPrice(expiredFork.getOfferedPrice());
+                postRepository.save(expiredFork.getPost());
+                // 상태를 OFFER_EXPIRED로 변경
+                expiredFork.expire();
+                log.info("만료된 제안 환불 완료 - forkId: {}, 환불금액: {}", expiredFork.getId(), expiredFork.getOfferedPrice());
+            } else {
+                log.error("만료된 제안 환불 실패 - forkId: {}, 환불금액: {}", expiredFork.getId(), expiredFork.getOfferedPrice());
+            }
+        }
     }
 
     @Transactional
@@ -293,29 +318,6 @@ public class ForkServiceImpl implements ForkService {
         }
     }
 
-    /**
-     * 만료된 제안들을 자동으로 처리
-     */
-    @Transactional
-    public void processExpiredOffers() {
-        List<Fork> expiredOffers = forkRepository.findPendingOffers();
-
-        for (Fork expiredFork : expiredOffers) {
-            // 환불 처리
-            boolean refundResult = bankingSystemUtil.addBalance(expiredFork.getBuyer(), expiredFork.getOfferedPrice());
-            if (refundResult) {
-                // 에스크로에서 차감
-                expiredFork.getPost().deductOfferedPrice(expiredFork.getOfferedPrice());
-                postRepository.save(expiredFork.getPost());
-                // 상태를 OFFER_EXPIRED로 변경
-                expiredFork.expire();
-                log.info("만료된 제안 환불 완료 - forkId: {}, 환불금액: {}", expiredFork.getId(), expiredFork.getOfferedPrice());
-            } else {
-                log.error("만료된 제안 환불 실패 - forkId: {}, 환불금액: {}", expiredFork.getId(), expiredFork.getOfferedPrice());
-            }
-        }
-    }
-
     // 내가 제안한 가격 제안 조회
     @Override
     public SliceResponseDto<MyOfferResponseDto> getMyOffers(Long buyerUserId, String cursor, int limit) {
@@ -349,7 +351,16 @@ public class ForkServiceImpl implements ForkService {
 
         // 응답 데이터 변환
         List<MyOfferResponseDto> responses = forks.stream()
-                .map(MyOfferResponseDto::fromFork)
+                .map(fork -> {
+                    String s3ImageUrl = null;
+                    if (fork.getPost().getGifticon().getS3Image() != null) {
+                        s3ImageUrl = s3Service.getPresignedUrl(
+                                fork.getPost().getGifticon().getS3Image().getBucket(),
+                                fork.getPost().getGifticon().getS3Image().getS3Key()
+                        );
+                    }
+                    return MyOfferResponseDto.fromFork(fork, s3ImageUrl);
+                })
                 .toList();
 
         // 다음 커서 생성

@@ -1,6 +1,8 @@
 package com.ssafy.fintech.gifthub.user.service;
 
 import com.ssafy.fintech.gifthub.auth.service.CustomOAuth2User;
+import com.ssafy.fintech.gifthub.global.exception.CustomException;
+import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.user.entity.User;
 import com.ssafy.fintech.gifthub.user.event.UserRegisteredEvent;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
@@ -41,5 +43,31 @@ public class UserServiceImpl implements UserService {
                     eventPublisher.publishEvent(UserRegisteredEvent.newUser(savedUser));
                     return savedUser;
                 });
+    }
+
+    @Override
+    public UserDetailResponseDto getMe(Long userId) {
+        User user = userRepository.findById(userId).orElseThrow(
+                () -> CustomException.of(ErrorCode.USER_NOT_FOUND)
+        );
+
+        if (user.getDeletedAt() != null) {
+            throw CustomException.of(ErrorCode.USER_DELETED);
+        }
+
+        return UserDetailResponseDto.of(user);
+    }
+
+    @Override
+    public void deleteMe(Long userId) {
+        User user = userRepository.findById(userId).orElseThrow(
+                () -> CustomException.of(ErrorCode.USER_NOT_FOUND)
+        );
+
+        if (user.getDeletedAt() != null) {
+            throw CustomException.of(ErrorCode.USER_DELETED);
+        }
+
+        userRepository.delete(user);
     }
 }
