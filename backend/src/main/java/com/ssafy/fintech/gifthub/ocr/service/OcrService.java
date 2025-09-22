@@ -57,11 +57,12 @@ public class OcrService {
                     String dirName = "ocr-temp";
                     S3UploadDto s3Info = s3Service.upload(file, dirName);
                     String presignedUrl = s3Service.getPresignedUrl(s3Info.getBucket(), s3Info.getS3Key());
-                    return Mono.just(List.of(systemPrompt.toString(), presignedUrl));
-                }).flatMap(promptAndUrl -> {
+                    return Mono.just(List.of(systemPrompt.toString(), presignedUrl, s3Info.getS3Key()));
+                }).flatMap(promptUrlAndKey -> {
                     // OCR 추출
-                    String systemPrompt = promptAndUrl.get(0);
-                    String presignedUrl = promptAndUrl.get(1);
+                    String systemPrompt = promptUrlAndKey.get(0);
+                    String presignedUrl = promptUrlAndKey.get(1);
+                    String s3Key = promptUrlAndKey.get(2);
                     OcrRequestDto requestDto = buildRequest(systemPrompt, presignedUrl);
                     return webClient.post()
                             .contentType(MediaType.APPLICATION_JSON)
@@ -69,7 +70,6 @@ public class OcrService {
                             .retrieve()
                             .bodyToMono(OcrResponseDto.class)
                             .doFinally(signalType -> {
-                                String s3Key = presignedUrl.substring(presignedUrl.indexOf("ocr-temp"));
                                 s3Service.deleteFile(s3Key);
                             });
                 })
