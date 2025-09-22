@@ -37,7 +37,7 @@ public class PaymentController {
     }
 
     @Operation(summary = "가격 제안", description = "게시글에 가격을 제안합니다.")
-    @PostMapping("/posts/{postId}/purchase/offers")
+    @PostMapping("/posts/{postId}/purchase/offer")
     public ResponseEntity<ApiResponse<OfferPurchaseResponseDto>> createOffer(
             @Parameter(hidden = true) @UserId Long userId,
             @Parameter(description = "게시글 ID", required = true) @PathVariable(name = "postId") Long postId,
