@@ -1,4 +1,6 @@
 spring:
+  webflux:
+    timeout-in-millis: 120000
   config:
     import: optional:file:.env[.properties]
   application:

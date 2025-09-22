@@ -1,8 +1,7 @@
 package com.ssafy.fintech.gifthub.global.service;
 
+import com.ssafy.fintech.gifthub.brand.dto.BrandMenuQueryDto;
 import com.ssafy.fintech.gifthub.global.dto.PriceInfo;
-import com.ssafy.fintech.gifthub.global.exception.CustomException;
-import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
@@ -10,6 +9,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -39,5 +40,24 @@ public class RedisServiceImpl implements RedisService {
         ValueOperations<String, Object> valueOperations = redisTemplate.opsForValue();
         String key = "price:" + brand + ":" + menu + ":" + date.format(DateTimeFormatter.ISO_LOCAL_DATE);
         valueOperations.set(key, priceInfo);
+    }
+
+    @Override
+    public List<BrandMenuQueryDto> getBrandMenuDetails() {
+        ValueOperations<String, Object> valueOperations = redisTemplate.opsForValue();
+        String key = "brandMenuDetails";
+        Object brandMenuDetails = valueOperations.get(key);
+        if (brandMenuDetails instanceof List) {
+            @SuppressWarnings("unchecked")
+            List<BrandMenuQueryDto> brandMenus = (List<BrandMenuQueryDto>) brandMenuDetails;
+            return brandMenus;
+        }
+        return new ArrayList<>();
+    }
+
+    @Override
+    public void setBrandMenuDetails(List<BrandMenuQueryDto> brandMenuDetails) {
+        ValueOperations<String, Object> valueOperations = redisTemplate.opsForValue();
+        valueOperations.set("brandMenuDetails", brandMenuDetails);
     }
 }

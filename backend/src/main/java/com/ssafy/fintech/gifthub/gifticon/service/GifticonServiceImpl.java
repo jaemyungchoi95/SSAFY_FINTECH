@@ -43,13 +43,12 @@ public class GifticonServiceImpl implements GifticonService {
     @Override
     @Transactional
     public void saveGifticon(GifticonOcrDto ocrDto, Long userId, S3Image s3Image) {
-        Menu menu = menuRepository.findFirstByMenuNameAndBrandName(ocrDto.getTitle(), ocrDto.getBrand())
-                .orElseThrow(() -> CustomException.of(ErrorCode.BRAND_TITLE_NOT_MATCHED));
+        Menu menu = menuRepository.findById(ocrDto.menuId())
+                .orElseThrow(() -> CustomException.of(ErrorCode.MENU_NOT_FOUND));
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> CustomException.of(ErrorCode.USER_NOT_FOUND));
-
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        LocalDate expiresAt = LocalDate.parse(ocrDto.getExpiryDate(), formatter);
+        LocalDate expiresAt = LocalDate.parse(ocrDto.expiresAt(), formatter);
         S3Image managedS3Image = s3ImageRepository.save(s3Image);
         Gifticon gifticon = Gifticon.builder()
                 .user(user)
