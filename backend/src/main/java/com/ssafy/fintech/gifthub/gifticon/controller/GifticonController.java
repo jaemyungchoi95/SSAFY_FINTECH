@@ -50,11 +50,13 @@ public class GifticonController {
                 String dirName = "user-" + userId + "/" + ocrDto.brandName();
                 S3UploadDto s3Info = s3Service.upload(file, dirName);
                 log.info("S3 이미지 저장 성공, URL = {}", s3Info.getFileUrl());
-
                 S3Image s3Image = S3Image.create(s3Info.getBucket(), s3Info.getS3Key());
-
                 // Gifticon 저장
-                gifticonService.saveGifticon(ocrDto, userId, s3Image);
+                try {
+                    gifticonService.saveGifticon(ocrDto, userId, s3Image);
+                } catch (Exception e) {
+                    s3Service.deleteFile(s3Image.getS3Key());
+                }
                 return s3Info;
             }).subscribeOn(Schedulers.boundedElastic()))
             .thenReturn(ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "기프티콘 등록에 성공하였습니다.", null)));
