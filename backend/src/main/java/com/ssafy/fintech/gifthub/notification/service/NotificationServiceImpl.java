@@ -1,5 +1,7 @@
 package com.ssafy.fintech.gifthub.notification.service;
 
+import com.ssafy.fintech.gifthub.forks.entity.Fork;
+import com.ssafy.fintech.gifthub.forks.repository.ForkRepository;
 import com.ssafy.fintech.gifthub.global.common.CursorTokenUtil;
 import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
@@ -31,6 +33,8 @@ public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
     private final PostRepository postRepository;
+    private final ForkRepository forkRepository;
+
 
     @Transactional
     @Override
@@ -43,13 +47,17 @@ public class NotificationServiceImpl implements NotificationService {
         // Post 연관관계 처리 (nullable)
         Post post = postId != null ? postRepository.findById(postId).orElse(null) : null;
 
-        // Notification 엔티티 생성 (fork는 아직 null 처리)
-        Notification notification = Notification.of(title, body, type, recipient, post, null);
+        // Fork 연관관계 처리 (nullable) - 기존 null 처리에서 실제 조회로 변경
+        Fork fork = forkId != null ? forkRepository.findById(forkId).orElse(null) : null;
+
+        // Notification 엔티티 생성 (fork 파라미터를 실제 조회된 Fork 엔티티로 설정)
+        Notification notification = Notification.of(title, body, type, recipient, post, fork);
 
         // DB에 저장하고 반환된 엔티티를 사용해야 id 값이 세팅됨
         Notification saved = notificationRepository.save(notification);
 
-        log.info("알림 생성 완료 - recipientId: {}, type: {}, title: {}", recipientUserId, type, title);
+        log.info("알림 생성 완료 - recipientId: {}, type: {}, title: {}, forkId: {}",
+                recipientUserId, type, title, forkId);
 
         // 저장된 엔티티 기반으로 DTO 변환 후 반환
         return NotificationResponseDto.from(saved);
