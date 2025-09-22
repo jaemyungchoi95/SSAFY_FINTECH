@@ -39,7 +39,7 @@ public class Post {
     @Column(nullable = false)
     private int totalOfferedPrice;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "gifticon_id", nullable = false)
     private Gifticon gifticon;
 
