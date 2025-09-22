@@ -23,4 +23,6 @@ public interface PostService {
 
     @Transactional
     void deletePost(Long userId, Long postId);
+
+    SliceResponseDto<SimplePostResponseDto> searchPosts(String keyword, String cursor, int limit);
 }

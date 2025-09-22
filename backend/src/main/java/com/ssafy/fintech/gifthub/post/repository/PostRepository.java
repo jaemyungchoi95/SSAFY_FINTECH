@@ -141,4 +141,31 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     )
     Slice<Post> findBySellerIdWithCursorExpiry(@Param("sellerId") Long sellerId, @Param("expiresAt") LocalDate expiresAt, @Param("id") Long id, Pageable pageable);
 
+
+    // 키워드 검색 - 유효기간순 (첫 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "JOIN p.gifticon g " +
+            "JOIN g.menu m " +
+            "JOIN m.brand b " +
+            "WHERE p.isActive = true " +
+            "AND (LOWER(b.name) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(m.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+            "ORDER BY g.expiresAt ASC, p.id ASC"
+    )
+    Slice<Post> findByKeywordAndIsActiveTrueOrderByExpiresAtAsc(@Param("keyword") String keyword, Pageable pageable);
+
+    // 키워드 검색 - 유효기간순 (cursor 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "JOIN p.gifticon g " +
+            "JOIN g.menu m " +
+            "JOIN m.brand b " +
+            "WHERE p.isActive = true " +
+            "AND (LOWER(b.name) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(m.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+            "AND (g.expiresAt > :expiresAt OR (g.expiresAt = :expiresAt AND p.id > :id)) " +
+            "ORDER BY g.expiresAt ASC, p.id ASC"
+    )
+    Slice<Post> findByKeywordWithCursorExpiry(@Param("keyword") String keyword, @Param("expiresAt") LocalDate expiresAt, @Param("id") Long id, Pageable pageable);
 }
