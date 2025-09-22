@@ -3,6 +3,8 @@ package com.ssafy.fintech.gifthub.ocr.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.fintech.gifthub.brand.dto.BrandMenuQueryDto;
 import com.ssafy.fintech.gifthub.brand.repository.BrandRepository;
+import com.ssafy.fintech.gifthub.global.exception.CustomException;
+import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.ocr.dto.GifticonOcrDto;
 import com.ssafy.fintech.gifthub.ocr.dto.OcrRequestDto;
 import com.ssafy.fintech.gifthub.ocr.dto.OcrResponseDto;
@@ -34,10 +36,16 @@ public class OcrService {
 
     public Mono<GifticonOcrDto> extractGifticonInfo(MultipartFile file) {
         log.info("기프티콘 OCR 분석 시작 - 파일명: {}, 크기: {} bytes", file.getOriginalFilename(), file.getSize());
-        return Mono.fromCallable(() -> {
-                    // 브랜드, 메뉴 목록 조회
-                    return brandRepository.findBrandMenuDetails();
-                }).flatMap(brandMenus -> {
+
+        // 1. 임시 파일 S3 업로드
+        String dirName = "ocr-temp";
+        S3UploadDto s3Info = s3Service.upload(file, dirName);
+        String s3Key = s3Info.getS3Key();
+        log.info("S3 임시 파일 저장 성공, S3Key = {}", s3Key);
+
+        // 2. OCR 분석 및 파싱 체인
+        return Mono.fromCallable(brandRepository::findBrandMenuDetails)
+                .flatMap(brandMenus -> {
                     // 프롬프트 생성
                     StringBuilder systemPrompt = new StringBuilder();
                     systemPrompt.append("너는 제공된 기프티콘 이미지 정보를 분석하여 JSON 객체를 생성하는 전문가야.\n");
@@ -53,25 +61,14 @@ public class OcrService {
                         systemPrompt.append("\n");
                     }
 
-                    // 이미지 업로드 및 URL 추출
-                    String dirName = "ocr-temp";
-                    S3UploadDto s3Info = s3Service.upload(file, dirName);
-                    String presignedUrl = s3Service.getPresignedUrl(s3Info.getBucket(), s3Info.getS3Key());
-                    return Mono.just(List.of(systemPrompt.toString(), presignedUrl, s3Info.getS3Key()));
-                }).flatMap(promptUrlAndKey -> {
-                    // OCR 추출
-                    String systemPrompt = promptUrlAndKey.get(0);
-                    String presignedUrl = promptUrlAndKey.get(1);
-                    String s3Key = promptUrlAndKey.get(2);
-                    OcrRequestDto requestDto = buildRequest(systemPrompt, presignedUrl);
+                    String presignedUrl = s3Service.getPresignedUrl(s3Info.getBucket(), s3Key);
+                    OcrRequestDto requestDto = buildRequest(systemPrompt.toString(), presignedUrl);
+
                     return webClient.post()
                             .contentType(MediaType.APPLICATION_JSON)
                             .bodyValue(requestDto)
                             .retrieve()
-                            .bodyToMono(OcrResponseDto.class)
-                            .doFinally(signalType -> {
-                                s3Service.deleteFile(s3Key);
-                            });
+                            .bodyToMono(OcrResponseDto.class);
                 })
                 .flatMap(response -> {
                     try {
@@ -79,11 +76,28 @@ public class OcrService {
                         ObjectMapper localObjectMapper = new ObjectMapper();
                         GifticonOcrDto gifticonOcrDto = localObjectMapper.readValue(content, GifticonOcrDto.class);
                         log.info("기프티콘 추출 정보 = {}", gifticonOcrDto);
+                        if (!isValidOcrDto(gifticonOcrDto)) {
+                            return Mono.error(CustomException.of(ErrorCode.OCR_FAILED));
+                        }
                         return Mono.just(gifticonOcrDto);
                     } catch (Exception e) {
                         return Mono.error(new RuntimeException("Failed to parse OCR response", e));
                     }
-                }).onErrorMap(IOException.class, e -> new RuntimeException("Failed to process file", e));
+                })
+                .doFinally(signalType -> {
+                    log.info("OCR 분석 완료, 임시 파일 삭제: {}", s3Key);
+                    s3Service.deleteFile(s3Key);
+                })
+                .onErrorMap(IOException.class, e -> new RuntimeException("Failed to process file", e));
+    }
+
+    private boolean isValidOcrDto(GifticonOcrDto dto) {
+        if (dto == null || dto.brandId() == null || dto.brandName() == null ||
+                dto.menuTitle() == null || dto.menuId() == null || dto.expiresAt() == null ||
+                dto.brandName().isBlank() || dto.menuTitle().isBlank() || dto.expiresAt().isBlank()) {
+            return false;
+        }
+        return true;
     }
 
     private OcrRequestDto buildRequest(String systemPrompt, String imageUrl) {
