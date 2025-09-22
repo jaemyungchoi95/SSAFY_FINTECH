@@ -27,6 +27,9 @@ public class Brand {
     @Column(nullable = false)
     private String name;
 
+    @Column(name = "english_name")
+    private String englishName;
+
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "s3_image_id")
     private S3Image s3Image;
