@@ -149,8 +149,10 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             "JOIN g.menu m " +
             "JOIN m.brand b " +
             "WHERE p.isActive = true " +
-            "AND (LOWER(b.name) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-            "OR LOWER(m.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+            "AND (b.name LIKE CONCAT('%', :keyword, '%') " +
+            "OR m.name LIKE CONCAT('%', :keyword, '%') " +
+            "OR m.title LIKE CONCAT('%', :keyword, '%') " +
+            "OR CAST(p.price AS string) LIKE CONCAT('%', :keyword, '%')) " +
             "ORDER BY g.expiresAt ASC, p.id ASC"
     )
     Slice<Post> findByKeywordAndIsActiveTrueOrderByExpiresAtAsc(@Param("keyword") String keyword, Pageable pageable);
@@ -162,8 +164,10 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             "JOIN g.menu m " +
             "JOIN m.brand b " +
             "WHERE p.isActive = true " +
-            "AND (LOWER(b.name) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-            "OR LOWER(m.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+            "AND (b.name LIKE CONCAT('%', :keyword, '%') " +
+            "OR m.name LIKE CONCAT('%', :keyword, '%') " +
+            "OR m.title LIKE CONCAT('%', :keyword, '%') " +
+            "OR CAST(p.price AS string) LIKE CONCAT('%', :keyword, '%')) " +
             "AND (g.expiresAt > :expiresAt OR (g.expiresAt = :expiresAt AND p.id > :id)) " +
             "ORDER BY g.expiresAt ASC, p.id ASC"
     )
