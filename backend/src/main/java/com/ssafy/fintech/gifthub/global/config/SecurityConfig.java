@@ -37,6 +37,7 @@ public class SecurityConfig {
             , "/swagger-ui.html"
             , "/api-docs/**"
             , "/v3/api-docs/**"
+            , "/api/search"
     };
 
     // OAuth2 전용 엔드포인트
