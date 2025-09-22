@@ -14,5 +14,6 @@ public interface GifticonService {
     GifticonStatusCountResponseDto getGifticonCountsByStatus(Long userId);
     SliceResponseDto<GifticonDto> getGifticons(Long userId, String cursor, int limit, GifticonStatus status);
     List<GifticonDto> getMyGifticonsByBrand(Long userId, String brandName);
+    void useGifticon(String gifticonId, Long userId);
 }
 

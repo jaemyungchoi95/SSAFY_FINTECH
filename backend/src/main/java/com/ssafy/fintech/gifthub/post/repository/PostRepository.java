@@ -141,4 +141,37 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     )
     Slice<Post> findBySellerIdWithCursorExpiry(@Param("sellerId") Long sellerId, @Param("expiresAt") LocalDate expiresAt, @Param("id") Long id, Pageable pageable);
 
+
+    // 키워드 검색 - 유효기간순 (첫 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "JOIN p.gifticon g " +
+            "JOIN g.menu m " +
+            "JOIN m.brand b " +
+            "WHERE p.isActive = true " +
+            "AND (b.name LIKE CONCAT('%', :keyword, '%') " +
+            "OR b.englishName LIKE CONCAT('%', :keyword, '%') " +
+            "OR m.name LIKE CONCAT('%', :keyword, '%') " +
+            "OR m.title LIKE CONCAT('%', :keyword, '%') " +
+            "OR CAST(p.price AS string) LIKE CONCAT('%', :keyword, '%')) " +
+            "ORDER BY g.expiresAt ASC, p.id ASC"
+    )
+    Slice<Post> findByKeywordAndIsActiveTrueOrderByExpiresAtAsc(@Param("keyword") String keyword, Pageable pageable);
+
+    // 키워드 검색 - 유효기간순 (cursor 페이지)
+    @Query("SELECT p " +
+            "FROM Post p " +
+            "JOIN p.gifticon g " +
+            "JOIN g.menu m " +
+            "JOIN m.brand b " +
+            "WHERE p.isActive = true " +
+            "AND (b.name LIKE CONCAT('%', :keyword, '%') " +
+            "OR b.englishName LIKE CONCAT('%', :keyword, '%') " +
+            "OR m.name LIKE CONCAT('%', :keyword, '%') " +
+            "OR m.title LIKE CONCAT('%', :keyword, '%') " +
+            "OR CAST(p.price AS string) LIKE CONCAT('%', :keyword, '%')) " +
+            "AND (g.expiresAt > :expiresAt OR (g.expiresAt = :expiresAt AND p.id > :id)) " +
+            "ORDER BY g.expiresAt ASC, p.id ASC"
+    )
+    Slice<Post> findByKeywordWithCursorExpiry(@Param("keyword") String keyword, @Param("expiresAt") LocalDate expiresAt, @Param("id") Long id, Pageable pageable);
 }

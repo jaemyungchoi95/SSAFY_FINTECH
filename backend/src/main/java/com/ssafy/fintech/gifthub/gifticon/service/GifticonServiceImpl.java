@@ -124,4 +124,16 @@ public class GifticonServiceImpl implements GifticonService {
                 })
                 .collect(Collectors.toList());
     }
+
+    @Override
+    @Transactional
+    public void useGifticon(String gifticonId, Long userId) {
+        Gifticon gifticon = gifticonRepository.findById(Long.valueOf(gifticonId))
+                .orElseThrow(() -> CustomException.of(ErrorCode.GIFTICON_NOT_FOUND));
+        if (!gifticon.getUser().getId().equals(userId)) {
+            throw CustomException.of(ErrorCode.GIFTICON_ACCESS_DENIED);
+        }
+        gifticon.use();
+        gifticonRepository.save(gifticon);
+    }
 }
