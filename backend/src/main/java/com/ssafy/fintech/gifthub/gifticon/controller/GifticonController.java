@@ -94,4 +94,14 @@ public class GifticonController {
         List<GifticonDto> gifticonDtos = gifticonService.getMyGifticonsByBrand(userId, brandName);
         return ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "특정 브랜드의 내가 가진 기프티콘 목록 조회에 성공했습니다.", gifticonDtos));
     }
+        
+    @Operation(summary = "기프티콘 사용", description = "기프티콘을 사용 처리합니다.")
+    @PostMapping("/use")
+    public ResponseEntity<ApiResponse<Void>> useGifticon(
+            @Parameter(hidden = true) @UserId Long userId,
+            @Parameter(description = "기프티콘 아이디", required = true)
+            @RequestParam("gifticonId") String gifticonId) {
+        gifticonService.useGifticon(gifticonId, userId);
+        return ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "기프티콘이 사용되었습니다.", null));
+    }
 }
