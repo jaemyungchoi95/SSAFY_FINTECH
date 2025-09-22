@@ -150,6 +150,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             "JOIN m.brand b " +
             "WHERE p.isActive = true " +
             "AND (b.name LIKE CONCAT('%', :keyword, '%') " +
+            "OR b.englishName LIKE CONCAT('%', :keyword, '%') " +
             "OR m.name LIKE CONCAT('%', :keyword, '%') " +
             "OR m.title LIKE CONCAT('%', :keyword, '%') " +
             "OR CAST(p.price AS string) LIKE CONCAT('%', :keyword, '%')) " +
@@ -165,6 +166,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             "JOIN m.brand b " +
             "WHERE p.isActive = true " +
             "AND (b.name LIKE CONCAT('%', :keyword, '%') " +
+            "OR b.englishName LIKE CONCAT('%', :keyword, '%') " +
             "OR m.name LIKE CONCAT('%', :keyword, '%') " +
             "OR m.title LIKE CONCAT('%', :keyword, '%') " +
             "OR CAST(p.price AS string) LIKE CONCAT('%', :keyword, '%')) " +
