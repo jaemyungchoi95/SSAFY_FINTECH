@@ -298,23 +298,23 @@ public class PostServiceImpl implements PostService {
 
 
     @Override
-    public SliceResponseDto<SimplePostResponseDto> searchPosts(String keyword, String cursor, int limit) {
+    public SliceResponseDto<SimplePostResponseDto> searchPosts(String query, String cursor, int limit) {
         Pageable pageable = PageRequest.of(0, limit);
         CursorTokenUtil.Payload payload = CursorTokenUtil.decodeOrNull(cursor);
 
-        Slice<Post> slice = fetchPostsByKeywordExpiry(keyword, payload, pageable);
+        Slice<Post> slice = fetchPostsByKeywordExpiry(query, payload, pageable);
         List<SimplePostResponseDto> items = convertToSimplePostDtos(slice);
         String nextCursor = generateNextCursor(slice, CursorTokenUtil.SortMode.EXPIRY_ASC);
 
         return SliceResponseDto.of(nextCursor, items);
     }
 
-    private Slice<Post> fetchPostsByKeywordExpiry(String keyword, CursorTokenUtil.Payload payload, Pageable pageable) {
+    private Slice<Post> fetchPostsByKeywordExpiry(String query, CursorTokenUtil.Payload payload, Pageable pageable) {
         if (payload == null) {
-            return postRepository.findByKeywordAndIsActiveTrueOrderByExpiresAtAsc(keyword, pageable);
+            return postRepository.findByKeywordAndIsActiveTrueOrderByExpiresAtAsc(query, pageable);
         }
         LocalDate expiresAt = payload.k1AsDate();
         return postRepository.findByKeywordWithCursorExpiry(
-                keyword, expiresAt, payload.k2(), pageable);
+                query, expiresAt, payload.k2(), pageable);
     }
 }
