@@ -5,6 +5,7 @@ import com.ssafy.fintech.gifthub.brand.dto.BrandMenuQueryDto;
 import com.ssafy.fintech.gifthub.brand.repository.BrandRepository;
 import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
+import com.ssafy.fintech.gifthub.global.service.RedisService;
 import com.ssafy.fintech.gifthub.ocr.dto.GifticonOcrDto;
 import com.ssafy.fintech.gifthub.ocr.dto.OcrRequestDto;
 import com.ssafy.fintech.gifthub.ocr.dto.OcrResponseDto;
@@ -30,6 +31,7 @@ public class OcrService {
 
     private final WebClient webClient;
     private final S3Service s3Service;
+    private final RedisService redisService;
     private final BrandRepository brandRepository;
 
     private static final String OPENAI_API_MODEL = "gpt-5-mini";
@@ -44,7 +46,14 @@ public class OcrService {
         log.info("S3 임시 파일 저장 성공, S3Key = {}", s3Key);
 
         // 2. OCR 분석 및 파싱 체인
-        return Mono.fromCallable(brandRepository::findBrandMenuDetails)
+        return Mono.fromCallable(() -> {
+                    if (redisService.getBrandMenuDetails().isEmpty()) {
+                        List<BrandMenuQueryDto> brandMenuDetails = brandRepository.findBrandMenuDetails();
+                        redisService.setBrandMenuDetails(brandMenuDetails);
+                        return brandMenuDetails;
+                    }
+                    return redisService.getBrandMenuDetails();
+                })
                 .flatMap(brandMenus -> {
                     // 프롬프트 생성
                     StringBuilder systemPrompt = new StringBuilder();
