@@ -72,6 +72,7 @@ public class OcrService {
                 })
                 .flatMap(response -> {
                     try {
+                        log.info("OCR 토큰 사용량: {}", response.getUsage());
                         String content = response.getChoices().get(0).getMessage().getContent();
                         ObjectMapper localObjectMapper = new ObjectMapper();
                         GifticonOcrDto gifticonOcrDto = localObjectMapper.readValue(content, GifticonOcrDto.class);
