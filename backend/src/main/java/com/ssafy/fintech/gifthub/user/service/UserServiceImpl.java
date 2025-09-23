@@ -52,11 +52,6 @@ public class UserServiceImpl implements UserService {
                         existingUser.reactivate();
                         existingUser.updateProfile(name, email);
 
-                        // 삭제된 기프티콘 중 만료되지 않은 것들을 복원
-                        int reactivatedGifticonsCount = gifticonRepository.reactivateGifticonsByUserId(existingUser.getId());
-                        log.info("재가입 시 기프티콘 복원 완료 - userId: {}, 복원된 기프티콘 수: {}",
-                                existingUser.getId(), reactivatedGifticonsCount);
-
                         // 재가입 사용자 이벤트 발행 (가입 축하 보너스 지급을 위해)
                         eventPublisher.publishEvent(UserRegisteredEvent.reactivatedUser(existingUser));
                         return existingUser;
