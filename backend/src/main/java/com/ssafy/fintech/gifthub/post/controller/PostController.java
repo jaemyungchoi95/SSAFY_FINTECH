@@ -66,7 +66,7 @@ public class PostController {
     @Operation(summary = "거래글 상세 조회", description = "거래글의 상세 정보를 조회합니다.")
     @GetMapping("/{postId}")
     public ResponseEntity<ApiResponse<PostDetailResponseDto>> getPostDetail(
-            @Parameter(hidden = true) @UserId Long userId,
+            @Parameter(hidden = true) @UserId(required = false) Long userId,
             @Parameter(description = "거래글 ID", required = true) @PathVariable Long postId) {
         PostDetailResponseDto postDetail = postService.getPostDetail(userId, postId);
         return ResponseEntity.ok(ApiResponse.ok(postDetail));
