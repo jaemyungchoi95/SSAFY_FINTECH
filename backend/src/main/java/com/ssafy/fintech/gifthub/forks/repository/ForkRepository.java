@@ -59,4 +59,11 @@ public interface ForkRepository extends JpaRepository<Fork, Long> {
     @Query("UPDATE Fork f SET f.status = 'CANCELLED' WHERE f.post.seller.id = :sellerId AND f.status = 'PENDING'")
     int cancelForksBySellerId(@Param("sellerId") Long sellerId);
 
+    /**
+     * 특정 게시글의 모든 PENDING 상태 제안을 CANCELLED로 변경 (즉시구매 시 사용)
+     */
+    @Modifying
+    @Query("UPDATE Fork f SET f.status = 'CANCELLED' WHERE f.post.id = :postId AND f.status = 'PENDING'")
+    int cancelForksByPostId(@Param("postId") Long postId);
+
 }
