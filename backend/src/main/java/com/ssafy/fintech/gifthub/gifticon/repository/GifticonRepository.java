@@ -11,7 +11,6 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-
 import java.util.List;
 
 @Repository
@@ -56,10 +55,34 @@ public interface GifticonRepository extends JpaRepository<Gifticon, Long> {
             "AND (:cursorCreatedAt IS NULL OR p.createdAt < :cursorCreatedAt OR (p.createdAt = :cursorCreatedAt AND p.id < :cursorId)) " +
             "ORDER BY p.createdAt DESC, p.id DESC")
     List<GifticonQueryResultDto> findForSaleByUserIdOrderByCreatedAtDesc(
-            @Param("userId") Long userId, // 조수인바보(리뷰확인용ㅎ)
+            @Param("userId") Long userId,
             @Param("cursorCreatedAt") LocalDateTime cursorCreatedAt,
             @Param("cursorId") Long cursorId,
             Pageable pageable
     );
-}
 
+    /**
+     *  특정 날짜에 만료되는 기프티콘 조회 (만료 알림용)
+     */
+    @Query("SELECT g FROM Gifticon g " +
+            "JOIN FETCH g.user " +
+            "JOIN FETCH g.menu m " +
+            "JOIN FETCH m.brand " +
+            "WHERE g.expiresAt = :expiryDate " +
+            "AND g.status IN ('AVAILABLE', 'FOR_SALE') " +
+            "ORDER BY g.id ASC")
+    List<Gifticon> findExpiringGifticons(@Param("expiryDate") LocalDate expiryDate);
+
+    /**
+     *  만료 임박 기프티콘 조회 (여러 날짜 범위)
+     */
+    @Query("SELECT g FROM Gifticon g " +
+            "JOIN FETCH g.user " +
+            "JOIN FETCH g.menu m " +
+            "JOIN FETCH m.brand " +
+            "WHERE g.expiresAt BETWEEN :startDate AND :endDate " +
+            "AND g.status IN ('AVAILABLE', 'FOR_SALE') " +
+            "ORDER BY g.expiresAt ASC, g.id ASC")
+    List<Gifticon> findExpiringGifticonsBetween(@Param("startDate") LocalDate startDate,
+                                                @Param("endDate") LocalDate endDate);
+}
