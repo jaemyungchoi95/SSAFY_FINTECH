@@ -2,6 +2,7 @@ package com.ssafy.fintech.gifthub.fcm.repository;
 
 import com.ssafy.fintech.gifthub.fcm.entity.FcmToken;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -38,4 +39,11 @@ public interface FcmTokenRepository extends JpaRepository<FcmToken, Long> {
      * 특정 사용자의 특정 토큰 존재 여부 확인
      */
     boolean existsByUserIdAndToken(Long userId, String token);
+
+    /**
+     * 특정 사용자의 모든 FCM 토큰 삭제
+     */
+    @Modifying
+    @Query("DELETE FROM FcmToken f WHERE f.user.id = :userId")
+    int deleteByUserId(@Param("userId") Long userId);
 }
