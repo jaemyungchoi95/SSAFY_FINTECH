@@ -2,8 +2,10 @@ package com.ssafy.fintech.gifthub.user.service;
 
 import com.ssafy.fintech.gifthub.auth.service.CustomOAuth2User;
 import com.ssafy.fintech.gifthub.auth.util.JwtUtil;
+import com.ssafy.fintech.gifthub.gifticon.repository.GifticonRepository;
 import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
+import com.ssafy.fintech.gifthub.post.repository.PostRepository;
 import com.ssafy.fintech.gifthub.user.entity.User;
 import com.ssafy.fintech.gifthub.user.event.UserRegisteredEvent;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
@@ -23,6 +25,8 @@ import java.time.Duration;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final PostRepository postRepository;
+    private final GifticonRepository gifticonRepository;
     private final ApplicationEventPublisher eventPublisher;
     private final RedisTemplate<String, String> redisTemplate;
     private final JwtUtil jwtUtil;
@@ -77,7 +81,16 @@ public class UserServiceImpl implements UserService {
             throw CustomException.of(ErrorCode.USER_DELETED);
         }
 
+        log.info("사용자 삭제 시작: userId={}", userId);
+
+        postRepository.deleteBySellerId(userId);
+        log.info("사용자의 posts 삭제 완료: userId={}", userId);
+
+        gifticonRepository.deleteByUserId(userId);
+        log.info("사용자의 gifticons 삭제 완료: userId={}", userId);
+
         userRepository.delete(user);
+        log.info("사용자 삭제 완료: userId={}", userId);
     }
 
     @Override

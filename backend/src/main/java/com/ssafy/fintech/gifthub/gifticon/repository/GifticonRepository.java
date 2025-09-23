@@ -85,4 +85,7 @@ public interface GifticonRepository extends JpaRepository<Gifticon, Long> {
             "ORDER BY g.expiresAt ASC, g.id ASC")
     List<Gifticon> findExpiringGifticonsBetween(@Param("startDate") LocalDate startDate,
                                                 @Param("endDate") LocalDate endDate);
+
+    // 사용자별 모든 기프티콘 삭제
+    void deleteByUserId(Long userId);
 }
