@@ -257,7 +257,7 @@ public class PostServiceImpl implements PostService {
     private List<SimplePostResponseDto> convertToSimplePostDtos(Slice<Post> slice) {
         return slice.getContent().stream()
                 .map(post -> {
-                    S3Image s3Image = post.getGifticon().getS3Image();
+                    S3Image s3Image = post.getGifticon().getMenu().getS3Image();
                     String menuImageUrl = s3Service.getPresignedUrl(s3Image.getBucket(), s3Image.getS3Key());
                     return SimplePostResponseDto.of(post, menuImageUrl);
                 })
