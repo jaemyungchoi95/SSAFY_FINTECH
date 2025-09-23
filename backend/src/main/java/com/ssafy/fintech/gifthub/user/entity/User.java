@@ -34,6 +34,7 @@ public class User {
     @Column(nullable = false)
     private int balance;
 
+    @Builder.Default
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Gifticon> gifticons = new ArrayList<>();
 

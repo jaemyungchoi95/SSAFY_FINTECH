@@ -34,6 +34,7 @@ public class Brand {
     @JoinColumn(name = "s3_image_id")
     private S3Image s3Image;
 
+    @Builder.Default
     @OneToMany(mappedBy = "brand", cascade = CascadeType.ALL)
     private List<Menu> menus = new ArrayList<>();
 }
