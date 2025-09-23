@@ -28,36 +28,34 @@ public class FcmServiceImpl implements FcmService {
     private final UserRepository userRepository;
 
     // ========== FCM 토큰 관리 ==========
-    
     @Transactional
     @Override
     public FcmTokenResponseDto registerToken(Long userId, RegisterFcmTokenRequestDto requestDto) {
+        final String token = requestDto.token();
+
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> CustomException.of(ErrorCode.USER_NOT_FOUND));
+            .orElseThrow(() -> CustomException.of(ErrorCode.USER_NOT_FOUND));
 
-        // 기존에 같은 토큰이 있는지 확인
-        fcmTokenRepository.findByToken(requestDto.token())
-                .ifPresent(existingToken -> {
-                    // 같은 사용자의 토큰이면 만료시간만 업데이트
-                    if (existingToken.getUser().getId().equals(userId)) {
-                        existingToken.updateExpiredAt(LocalDateTime.now().plusMonths(2));
-                        log.info("기존 FCM 토큰 만료시간 업데이트 - userId: {}, tokenId: {}", userId, existingToken.getId());
-                        return;
-                    } else {
-                        // 다른 사용자의 토큰이면 기존 토큰 삭제 후 새로 등록
-                        fcmTokenRepository.delete(existingToken);
-                        log.info("다른 사용자의 FCM 토큰 삭제 후 재등록 - 기존 userId: {}, 새 userId: {}", 
-                                existingToken.getUser().getId(), userId);
-                    }
-                });
+        var existingOpt = fcmTokenRepository.findByToken(token);
 
-        // 새 토큰 생성
-        FcmToken fcmToken = FcmToken.of(
-                requestDto.token(), 
-                user, 
-                LocalDateTime.now().plusMonths(2)
-        );
+        if (existingOpt.isPresent()) {
+            FcmToken existing = existingOpt.get();
 
+            if (existing.getUser().getId().equals(userId)) {
+                // 같은 사용자의 기존 토큰 → 만료만 연장하고 바로 반환 (INSERT 없음)
+                existing.updateExpiredAt(LocalDateTime.now().plusMonths(2));
+                log.info("기존 FCM 토큰 만료시간 업데이트 - userId: {}, tokenId: {}", userId, existing.getId());
+                return FcmTokenResponseDto.from(existing);
+            } else {
+                // 다른 사용자의 토큰 → 기존 것 삭제 후 새로 등록 진행
+                fcmTokenRepository.delete(existing);
+                log.info("다른 사용자의 FCM 토큰 삭제 후 재등록 - 기존 userId: {}, 새 userId: {}",
+                    existing.getUser().getId(), userId);
+            }
+        }
+
+        // 새 토큰 생성 및 저장
+        FcmToken fcmToken = FcmToken.of(token, user, LocalDateTime.now().plusMonths(2));
         fcmTokenRepository.save(fcmToken);
         log.info("새 FCM 토큰 등록 완료 - userId: {}, tokenId: {}", userId, fcmToken.getId());
 

@@ -8,6 +8,9 @@ import com.ssafy.fintech.gifthub.global.common.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,16 +25,20 @@ public class FcmController {
     private final FcmService fcmService;
 
     // FCM 토큰 등록
-    @PostMapping("/tokens")
+    @PostMapping(
+        value = "/tokens",
+        consumes = MediaType.APPLICATION_JSON_VALUE,
+        produces = MediaType.APPLICATION_JSON_VALUE
+    )
     public ResponseEntity<ApiResponse<FcmTokenResponseDto>> registerToken(
-            @UserId Long userId,
-            @Valid @RequestBody RegisterFcmTokenRequestDto requestDto
+        @UserId Long userId,
+        @Valid @RequestBody RegisterFcmTokenRequestDto requestDto
     ) {
-        log.info("FCM 토큰 등록 요청 - userId: {}", userId);
+        log.info("FCM 토큰 등록 요청 - userId={}, token={}", userId, requestDto.token());
         FcmTokenResponseDto response = fcmService.registerToken(userId, requestDto);
-        // 공통 ApiResponse 기준: created(data)
-        return ResponseEntity.ok(ApiResponse.created(response));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(response));
     }
+
 
     // 내 FCM 토큰 목록 조회
     @GetMapping("/tokens")
