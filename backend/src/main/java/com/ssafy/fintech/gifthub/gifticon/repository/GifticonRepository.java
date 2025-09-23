@@ -5,6 +5,7 @@ import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
 import com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -85,4 +86,8 @@ public interface GifticonRepository extends JpaRepository<Gifticon, Long> {
             "ORDER BY g.expiresAt ASC, g.id ASC")
     List<Gifticon> findExpiringGifticonsBetween(@Param("startDate") LocalDate startDate,
                                                 @Param("endDate") LocalDate endDate);
+
+    @Modifying
+    @Query("UPDATE Gifticon g SET g.status = 'DELETED' WHERE g.user.id = :userId AND g.status != 'DELETED'")
+    int markGifticonsAsDeletedByUserId(@Param("userId") Long userId);
 }

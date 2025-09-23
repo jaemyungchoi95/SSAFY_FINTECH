@@ -77,4 +77,8 @@ public class Gifticon {
         this.user = newOwner;
         this.status = GifticonStatus.AVAILABLE;
     }
+
+    public void markAsDeleted() {
+        this.status = GifticonStatus.DELETED;
+    }
 }
