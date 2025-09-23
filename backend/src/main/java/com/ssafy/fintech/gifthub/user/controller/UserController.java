@@ -31,6 +31,10 @@ public class UserController {
         ));
     }
 
+    // 로그아웃
+//    @PostMapping("/logout")
+//    public ResponseEntity<ApiResponse<UserDetailResponseDto>> logout()
+
     @Operation(summary = "회원 탈퇴", description = "로그인된 사용자의 계정을 삭제합니다.")
     @DeleteMapping("/me")
     public ResponseEntity<ApiResponse<?>> deleteMe(

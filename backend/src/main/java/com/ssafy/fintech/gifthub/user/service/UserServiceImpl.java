@@ -58,6 +58,7 @@ public class UserServiceImpl implements UserService {
         return UserDetailResponseDto.of(user);
     }
 
+    @Transactional
     @Override
     public void deleteMe(Long userId) {
         User user = userRepository.findById(userId).orElseThrow(
