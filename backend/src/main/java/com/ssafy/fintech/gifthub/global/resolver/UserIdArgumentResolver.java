@@ -33,8 +33,14 @@ public class UserIdArgumentResolver implements HandlerMethodArgumentResolver {
         HttpServletRequest request = webRequest.getNativeRequest(HttpServletRequest.class);
         String authHeader = request.getHeader("Authorization");
 
+        UserId userIdAnnotation = parameter.getParameterAnnotation(UserId.class);
+        boolean isRequired = userIdAnnotation.required();
+
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            throw new IllegalArgumentException("JWT 토큰이 없습니다.");
+            if (isRequired) {
+                throw new IllegalArgumentException("JWT 토큰이 없습니다.");
+            }
+            return null;
         }
 
         String token = authHeader.substring(7);
