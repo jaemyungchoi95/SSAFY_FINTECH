@@ -1,6 +1,7 @@
 package com.ssafy.fintech.gifthub.user.service;
 
 import com.ssafy.fintech.gifthub.auth.service.CustomOAuth2User;
+import com.ssafy.fintech.gifthub.auth.util.JwtUtil;
 import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.user.entity.User;
@@ -9,8 +10,11 @@ import com.ssafy.fintech.gifthub.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Duration;
 
 @Slf4j(topic = "UserServiceImpl")
 @Service
@@ -20,6 +24,10 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final RedisTemplate<String, String> redisTemplate;
+    private final JwtUtil jwtUtil;
+
+    private static final String BLACKLIST_PREFIX = "blacklist:token:";
 
     @Override
     @Transactional
@@ -70,5 +78,43 @@ public class UserServiceImpl implements UserService {
         }
 
         userRepository.delete(user);
+    }
+
+    @Override
+    public void logout(String token) {
+        try {
+            // 토큰 유효성 검증
+            if (!jwtUtil.validateToken(token)) {
+                log.warn("유효하지 않은 토큰으로 로그아웃 시도");
+                throw CustomException.of(ErrorCode.UNAUTHORIZED);
+            }
+
+            // 토큰의 남은 만료 시간 계산
+            long remainingSeconds = jwtUtil.getRemainingExpirationSeconds(token);
+
+            if (remainingSeconds <= 0) {
+                log.info("이미 만료된 토큰으로 로그아웃 시도");
+                return;
+            }
+
+            // Redis에 블랙리스트 키 생성
+            String blacklistKey = BLACKLIST_PREFIX + token;
+
+            // TTL은 토큰의 남은 만료 시간으로 설정
+            redisTemplate.opsForValue().set(
+                blacklistKey,
+                "logout",
+                Duration.ofSeconds(remainingSeconds)
+            );
+
+            String userId = jwtUtil.getUserIdFromToken(token);
+            log.info("사용자 로그아웃 완료: userId={}, TTL={}초", userId, remainingSeconds);
+
+        } catch (CustomException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("로그아웃 처리 중 오류 발생", e);
+            throw CustomException.of(ErrorCode.BAD_REQUEST);
+        }
     }
 }

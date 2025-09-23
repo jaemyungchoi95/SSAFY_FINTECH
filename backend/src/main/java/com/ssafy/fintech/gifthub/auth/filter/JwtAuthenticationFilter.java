@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
@@ -23,6 +24,9 @@ import java.util.Collections;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final RedisTemplate<String, String> redisTemplate;
+
+    private static final String BLACKLIST_PREFIX = "blacklist:token:";
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -41,7 +45,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = extractTokenFromRequest(request);
         log.info("Extracted token: {}", token != null ? "Present" : "Null");
 
-        if (token != null && jwtUtil.validateToken(token)) {
+        if (token != null && jwtUtil.validateToken(token) && !isTokenBlacklisted(token)) {
             String userId = jwtUtil.getUserIdFromToken(token);
 
             // 인증 객체 생성
@@ -54,9 +58,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             log.info("JWT authentication successful for user: {}", userId);
         } else {
-            log.info("JWT authentication failed - token: {}, valid: {}",
+            log.info("JWT authentication failed - token: {}, valid: {}, blacklisted: {}",
                     token != null ? "present" : "null",
-                    token != null && jwtUtil.validateToken(token));
+                    token != null && jwtUtil.validateToken(token),
+                    token != null && isTokenBlacklisted(token));
         }
 
         filterChain.doFilter(request, response);
@@ -78,5 +83,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return bearerToken.substring(7);
         }
         return null;
+    }
+
+    private boolean isTokenBlacklisted(String token) {
+        try {
+            String blacklistKey = BLACKLIST_PREFIX + token;
+            String blacklistValue = redisTemplate.opsForValue().get(blacklistKey);
+            boolean isBlacklisted = blacklistValue != null;
+
+            if (isBlacklisted) {
+                log.info("토큰이 블랙리스트에 있음: {}", token.substring(0, Math.min(10, token.length())) + "...");
+            }
+
+            return isBlacklisted;
+        } catch (Exception e) {
+            log.error("블랙리스트 확인 중 오류 발생", e);
+            return false;
+        }
     }
 }
