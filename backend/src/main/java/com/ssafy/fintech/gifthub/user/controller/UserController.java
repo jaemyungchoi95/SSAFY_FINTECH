@@ -9,10 +9,8 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
 
 @RestController
 @RequestMapping("/api/users")
@@ -31,9 +29,16 @@ public class UserController {
         ));
     }
 
-    // 로그아웃
-//    @PostMapping("/logout")
-//    public ResponseEntity<ApiResponse<UserDetailResponseDto>> logout()
+    @Operation(summary = "로그아웃", description = "사용자 로그아웃을 처리하고 토큰을 블랙리스트에 추가합니다.")
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<?>> logout(
+            @Parameter(hidden = true) @RequestHeader("Authorization") String authorizationHeader) {
+
+        // "Bearer " 접두사 제거
+        String token = authorizationHeader.substring(7);
+        userService.logout(token);
+        return ResponseEntity.ok(ApiResponse.ok("로그아웃이 완료되었습니다."));
+    }
 
     @Operation(summary = "회원 탈퇴", description = "로그인된 사용자의 계정을 삭제합니다.")
     @DeleteMapping("/me")
