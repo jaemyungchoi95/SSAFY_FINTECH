@@ -4,6 +4,7 @@ import com.ssafy.fintech.gifthub.post.entity.Post;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -174,4 +175,8 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             "ORDER BY g.expiresAt ASC, p.id ASC"
     )
     Slice<Post> findByKeywordWithCursorExpiry(@Param("keyword") String keyword, @Param("expiresAt") LocalDate expiresAt, @Param("id") Long id, Pageable pageable);
+
+    @Modifying
+    @Query("UPDATE Post p SET p.isActive = false WHERE p.seller.id = :sellerId AND p.isActive = true")
+    int deactivatePostsBySellerId(@Param("sellerId") Long sellerId);
 }
