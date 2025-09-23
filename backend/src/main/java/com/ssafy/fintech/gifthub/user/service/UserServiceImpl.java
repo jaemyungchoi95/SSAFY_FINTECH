@@ -80,15 +80,6 @@ public class UserServiceImpl implements UserService {
         if (user.getDeletedAt() != null) {
             throw CustomException.of(ErrorCode.USER_DELETED);
         }
-
-        log.info("사용자 삭제 시작: userId={}", userId);
-
-        postRepository.deleteBySellerId(userId);
-        log.info("사용자의 posts 삭제 완료: userId={}", userId);
-
-        gifticonRepository.deleteByUserId(userId);
-        log.info("사용자의 gifticons 삭제 완료: userId={}", userId);
-
         userRepository.delete(user);
         log.info("사용자 삭제 완료: userId={}", userId);
     }

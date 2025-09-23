@@ -174,7 +174,4 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             "ORDER BY g.expiresAt ASC, p.id ASC"
     )
     Slice<Post> findByKeywordWithCursorExpiry(@Param("keyword") String keyword, @Param("expiresAt") LocalDate expiresAt, @Param("id") Long id, Pageable pageable);
-
-    // 사용자별 모든 게시글 삭제
-    void deleteBySellerId(Long sellerId);
 }
