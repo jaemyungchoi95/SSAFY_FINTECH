@@ -308,8 +308,8 @@ public class ForkServiceImpl implements ForkService {
                 if (refundResult) {
                     // 에스크로에서 차감
                     post.deductOfferedPrice(pendingFork.getOfferedPrice());
-                    // 상태를 REJECTED로 변경
-                    pendingFork.reject();
+                    // 상태를 CANCELLED로 변경
+                    pendingFork.cancel();
                     log.info("자동 환불 완료 - forkId: {}, 환불금액: {}", pendingFork.getId(), pendingFork.getOfferedPrice());
                 } else {
                     log.error("자동 환불 실패 - forkId: {}, 환불금액: {}", pendingFork.getId(), pendingFork.getOfferedPrice());
