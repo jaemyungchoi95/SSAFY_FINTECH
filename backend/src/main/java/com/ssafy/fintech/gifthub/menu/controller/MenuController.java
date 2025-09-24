@@ -22,7 +22,7 @@ public class MenuController {
 
     private final MenuService menuService;
 
-    @Operation(summary = "메뉴 가격 조회", description = "당일 거래 평균가, AI 추천 가격, 지난 7일 평균 거래가를 조회합니다.")
+    @Operation(summary = "메뉴 가격 조회", description = "당일 거래 평균가, 지난 7일 평균 거래가를 조회합니다.")
     @GetMapping("/price-history")
     public ResponseEntity<ApiResponse<PriceHistoryResponseDto>> getPriceHistory(
             @Parameter(hidden = true) @UserId Long userId,
@@ -30,7 +30,7 @@ public class MenuController {
             @RequestParam Long gifticonId
     ) {
         PriceHistoryResponseDto priceHistory = menuService.getPriceHistory(userId, gifticonId);
-        return ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "당일 거래 평균가, AI 추천 가격, 지난 7일 평균 거래가 조회 완료", priceHistory));
+        return ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "당일 거래 평균가, 지난 7일 평균 거래가 조회 완료", priceHistory));
     }
 
     @Operation(summary = "메뉴 등록 (개발자용)", description = "브랜드의 새로운 메뉴를 이미지와 함께 등록합니다.")

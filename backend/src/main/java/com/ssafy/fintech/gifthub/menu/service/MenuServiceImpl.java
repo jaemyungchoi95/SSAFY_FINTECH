@@ -70,8 +70,8 @@ public class MenuServiceImpl implements MenuService {
                 .map(price -> PriceHistoryDto.of(price.getDate(), price.getAveragePrice()))
                 .collect(Collectors.toList());
 
-        int aiRecommendPrice = recommendPrice(history, gifticon.getExpiresAt(), gifticon.getMenu().getPrice());
-        return PriceHistoryResponseDto.of(todayAveragePrice, aiRecommendPrice, history);
+//        int aiRecommendPrice = recommendPrice(history, gifticon.getExpiresAt(), gifticon.getMenu().getPrice());
+        return PriceHistoryResponseDto.of(todayAveragePrice, history);
     }
 
     @Override
