@@ -141,10 +141,11 @@ public class MenuServiceImpl implements MenuService {
         StringBuilder prompt = new StringBuilder();
         prompt.append("기프티콘의 7일간의 평균 거래가, 남은 날짜, 정가를 기반으로 오늘의 적절한 판매가를 추측해서 알려줘");
         prompt.append("단순 평균가를 원하는게 아니라 흐름에 따라 적절한 가격을 산정하는 것이 중요한 것임을 명심해");
+        prompt.append("거래가 정보가 5일보다 적으면 정가의 40~90% 사이를 남은 유효기간에 따라서 정하고 응답해");
         prompt.append("응답은 100으로 나눌 수 있는 정수이고, 숫자만 응답해");
         prompt.append("7일간의 평균 거래가 = ").append(historyString);
         prompt.append("남을 날짜 = ").append(daysUntilExpiration);
-        prompt.append("원가 = ").append(originalPrice);
+        prompt.append("정가 = ").append(originalPrice);
         return prompt.toString();
     }
 
