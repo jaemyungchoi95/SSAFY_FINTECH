@@ -14,7 +14,8 @@ public record NotificationResponseDto(
         Long postId,
         Long forkId,
         Integer price,         // 원래 판매가
-        Integer offeredPrice   // 찔러본 가격
+        Integer offeredPrice,   // 찔러본 가격
+        Long recipientUserId
 ) {
     public static NotificationResponseDto from(Notification n) {
         // 찔러보기 관련 알림인지 확인
@@ -40,7 +41,8 @@ public record NotificationResponseDto(
                 n.getPost() != null ? n.getPost().getId() : null,
                 n.getFork() != null ? n.getFork().getId() : null,
                 price,
-                offeredPrice
+                offeredPrice,
+                n.getRecipient().getId()
         );
     }
 }
