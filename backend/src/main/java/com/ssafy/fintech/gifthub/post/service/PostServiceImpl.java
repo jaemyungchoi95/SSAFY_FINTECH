@@ -210,7 +210,7 @@ public class PostServiceImpl implements PostService {
         // todo: 상세페이지 조회 중인 사람 추적 기능 구현
         int peopleCount = peopleCount();
 
-        S3Image s3Image = post.getGifticon().getS3Image();
+        S3Image s3Image = post.getGifticon().getMenu().getS3Image();
         String menuImageUrl = s3Service.getPresignedUrl(s3Image.getBucket(), s3Image.getS3Key());
 
         // 만약 토큰이 존재하고, 판매자와 거래글 작성자가 일치할 경우 offer[]의 값을 넣어줌.
@@ -280,7 +280,6 @@ public class PostServiceImpl implements PostService {
         };
     }
 
-
     @Transactional
     @Override
     public void deletePost(Long userId, Long postId) {
@@ -295,7 +294,6 @@ public class PostServiceImpl implements PostService {
 
         postRepository.delete(post);
     }
-
 
     @Override
     public SliceResponseDto<SimplePostResponseDto> searchPosts(String query, String cursor, int limit) {
