@@ -12,9 +12,25 @@ public record NotificationResponseDto(
         boolean isRead,
         LocalDateTime createdAt,
         Long postId,
-        Long forkId
+        Long forkId,
+        Integer price,         // 원래 판매가
+        Integer offeredPrice   // 찔러본 가격
 ) {
     public static NotificationResponseDto from(Notification n) {
+        // 찔러보기 관련 알림인지 확인
+        boolean isForkNotification = n.getType() == NotificationType.FORK_CREATED ||
+                n.getType() == NotificationType.FORK_ACCEPTED ||
+                n.getType() == NotificationType.FORK_REJECTED;
+
+        Integer price = null;
+        Integer offeredPrice = null;
+
+        // 찔러보기 알림이고 필요한 관계 데이터가 있는 경우에만 가격 정보 포함
+        if (isForkNotification && n.getFork() != null && n.getPost() != null) {
+            price = n.getPost().getPrice();           // 원래 판매가
+            offeredPrice = n.getFork().getOfferedPrice(); // 찔러본 가격
+        }
+
         return new NotificationResponseDto(
                 n.getId(),
                 n.getTitle(),
@@ -22,7 +38,9 @@ public record NotificationResponseDto(
                 n.isRead(),
                 n.getCreatedAt(),
                 n.getPost() != null ? n.getPost().getId() : null,
-                n.getFork() != null ? n.getFork().getId() : null
+                n.getFork() != null ? n.getFork().getId() : null,
+                price,
+                offeredPrice
         );
     }
 }
