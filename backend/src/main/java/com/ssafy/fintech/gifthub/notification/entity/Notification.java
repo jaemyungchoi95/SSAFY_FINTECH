@@ -1,8 +1,8 @@
 package com.ssafy.fintech.gifthub.notification.entity;
 
-import com.ssafy.fintech.gifthub.user.entity.User;
-import com.ssafy.fintech.gifthub.post.entity.Post;
 import com.ssafy.fintech.gifthub.forks.entity.Fork;
+import com.ssafy.fintech.gifthub.post.entity.Post;
+import com.ssafy.fintech.gifthub.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;

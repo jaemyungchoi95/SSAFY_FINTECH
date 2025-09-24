@@ -2,9 +2,9 @@ package com.ssafy.fintech.gifthub.menu.controller;
 
 import com.ssafy.fintech.gifthub.global.annotation.UserId;
 import com.ssafy.fintech.gifthub.global.common.ApiResponse;
-import com.ssafy.fintech.gifthub.menu.dto.RecommendPriceResponseDto;
 import com.ssafy.fintech.gifthub.menu.dto.CreateMenuRequestDto;
 import com.ssafy.fintech.gifthub.menu.dto.PriceHistoryResponseDto;
+import com.ssafy.fintech.gifthub.menu.dto.RecommendPriceResponseDto;
 import com.ssafy.fintech.gifthub.menu.service.MenuService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

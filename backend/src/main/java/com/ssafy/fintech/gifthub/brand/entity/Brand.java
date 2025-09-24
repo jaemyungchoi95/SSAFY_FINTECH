@@ -1,6 +1,5 @@
 package com.ssafy.fintech.gifthub.brand.entity;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ssafy.fintech.gifthub.menu.entity.Menu;
 import com.ssafy.fintech.gifthub.s3image.entity.S3Image;
 import jakarta.persistence.*;
