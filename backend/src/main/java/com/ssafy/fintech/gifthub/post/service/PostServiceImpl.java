@@ -115,6 +115,7 @@ public class PostServiceImpl implements PostService {
                             payload.k1AsDateTime(), payload.k2(), pageable);
                 }
             }
+            case RECOMMENDATION -> throw new IllegalArgumentException("RECOMMENDATION sort mode is not supported for general post queries. Use recommendation service instead.");
             default -> throw new IllegalArgumentException("Unsupported sort mode for all posts: " + sortMode);
         };
     }
@@ -124,6 +125,7 @@ public class PostServiceImpl implements PostService {
             case LATEST -> fetchPostsByUserLatest(userId, payload, pageable);
             case PRICE_ASC -> fetchPostsByUserPrice(userId, payload, pageable);
             case EXPIRY_ASC -> fetchPostsByUserExpiry(userId, payload, pageable);
+            case RECOMMENDATION -> throw new IllegalArgumentException("RECOMMENDATION sort mode is not supported for user post queries. Use recommendation service instead.");
         };
     }
 
@@ -169,6 +171,7 @@ public class PostServiceImpl implements PostService {
             case LATEST -> fetchPostsByBrandLatest(brandId, payload, pageable);
             case PRICE_ASC -> fetchPostsByBrandPrice(brandId, payload, pageable);
             case EXPIRY_ASC -> fetchPostsByBrandExpiry(brandId, payload, pageable);
+            case RECOMMENDATION -> throw new IllegalArgumentException("RECOMMENDATION sort mode is not supported for brand post queries. Use recommendation service instead.");
         };
     }
 
@@ -277,6 +280,7 @@ public class PostServiceImpl implements PostService {
             case EXPIRY_ASC -> CursorTokenUtil.encodeExpiry(
                     lastPost.getGifticon().getExpiresAt(),
                     lastPost.getId());
+            case RECOMMENDATION -> throw new IllegalArgumentException("RECOMMENDATION sort mode cursor generation should be handled by recommendation service.");
         };
     }
 

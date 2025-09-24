@@ -179,4 +179,51 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     @Modifying
     @Query("UPDATE Post p SET p.isActive = false WHERE p.seller.id = :sellerId AND p.isActive = true")
     int deactivatePostsBySellerId(@Param("sellerId") Long sellerId);
+
+    // 추천 점수 순으로 정렬된 활성 거래글 조회 (첫 페이지)
+    @Query("SELECT p FROM Post p " +
+            "WHERE p.isActive = true " +
+            "ORDER BY " +
+            "((CASE WHEN p.price < p.gifticon.menu.price THEN " +
+            "    (1.0 + ((p.gifticon.menu.price - p.price) * 2.0 / p.gifticon.menu.price)) " +
+            "  ELSE 1.0 END) * " +
+            " (CASE WHEN DATEDIFF(p.gifticon.expiresAt, CURRENT_DATE) >= 30 THEN 1.3 " +
+            "       WHEN DATEDIFF(p.gifticon.expiresAt, CURRENT_DATE) < 3 THEN 0.7 " +
+            "       ELSE 1.0 END) * " +
+            " (CASE WHEN TIMESTAMPDIFF(HOUR, p.createdAt, CURRENT_TIMESTAMP) <= 24 THEN 1.2 " +
+            "       ELSE 1.0 END)) DESC, " +
+            "p.createdAt DESC, p.id DESC")
+    Slice<Post> findByIsActiveTrueOrderByRecommendationScore(Pageable pageable);
+
+    // 추천 점수 순으로 정렬된 활성 거래글 조회 (cursor 페이지)
+    @Query("SELECT p FROM Post p " +
+            "WHERE p.isActive = true " +
+            "AND (((CASE WHEN p.price < p.gifticon.menu.price THEN " +
+            "       (1.0 + ((p.gifticon.menu.price - p.price) * 2.0 / p.gifticon.menu.price)) " +
+            "     ELSE 1.0 END) * " +
+            "    (CASE WHEN DATEDIFF(p.gifticon.expiresAt, CURRENT_DATE) >= 30 THEN 1.3 " +
+            "          WHEN DATEDIFF(p.gifticon.expiresAt, CURRENT_DATE) < 3 THEN 0.7 " +
+            "          ELSE 1.0 END) * " +
+            "    (CASE WHEN TIMESTAMPDIFF(HOUR, p.createdAt, CURRENT_TIMESTAMP) <= 24 THEN 1.2 " +
+            "          ELSE 1.0 END)) < :score OR " +
+            "   (((CASE WHEN p.price < p.gifticon.menu.price THEN " +
+            "       (1.0 + ((p.gifticon.menu.price - p.price) * 2.0 / p.gifticon.menu.price)) " +
+            "     ELSE 1.0 END) * " +
+            "    (CASE WHEN DATEDIFF(p.gifticon.expiresAt, CURRENT_DATE) >= 30 THEN 1.3 " +
+            "          WHEN DATEDIFF(p.gifticon.expiresAt, CURRENT_DATE) < 3 THEN 0.7 " +
+            "          ELSE 1.0 END) * " +
+            "    (CASE WHEN TIMESTAMPDIFF(HOUR, p.createdAt, CURRENT_TIMESTAMP) <= 24 THEN 1.2 " +
+            "          ELSE 1.0 END)) = :score AND " +
+            "    (p.createdAt < :createdAt OR (p.createdAt = :createdAt AND p.id < :id)))) " +
+            "ORDER BY " +
+            "((CASE WHEN p.price < p.gifticon.menu.price THEN " +
+            "    (1.0 + ((p.gifticon.menu.price - p.price) * 2.0 / p.gifticon.menu.price)) " +
+            "  ELSE 1.0 END) * " +
+            " (CASE WHEN DATEDIFF(p.gifticon.expiresAt, CURRENT_DATE) >= 30 THEN 1.3 " +
+            "       WHEN DATEDIFF(p.gifticon.expiresAt, CURRENT_DATE) < 3 THEN 0.7 " +
+            "       ELSE 1.0 END) * " +
+            " (CASE WHEN TIMESTAMPDIFF(HOUR, p.createdAt, CURRENT_TIMESTAMP) <= 24 THEN 1.2 " +
+            "       ELSE 1.0 END)) DESC, " +
+            "p.createdAt DESC, p.id DESC")
+    Slice<Post> findByIsActiveTrueWithCursorRecommendation(@Param("score") double score, @Param("createdAt") LocalDateTime createdAt, @Param("id") Long id, Pageable pageable);
 }
