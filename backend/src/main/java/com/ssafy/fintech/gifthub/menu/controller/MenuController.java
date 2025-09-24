@@ -2,6 +2,7 @@ package com.ssafy.fintech.gifthub.menu.controller;
 
 import com.ssafy.fintech.gifthub.global.annotation.UserId;
 import com.ssafy.fintech.gifthub.global.common.ApiResponse;
+import com.ssafy.fintech.gifthub.menu.dto.RecommendPriceResponseDto;
 import com.ssafy.fintech.gifthub.menu.dto.CreateMenuRequestDto;
 import com.ssafy.fintech.gifthub.menu.dto.PriceHistoryResponseDto;
 import com.ssafy.fintech.gifthub.menu.service.MenuService;
@@ -43,5 +44,16 @@ public class MenuController {
     ) {
         menuService.createMenu(file, requestDto);
         return ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "메뉴를 성공적으로 등록했습니다.", null));
+    }
+
+    @Operation(summary = "(AI)메뉴 적정 판매가 추천", description = "메뉴의 적정 판매가를 추천합니다.")
+    @GetMapping("/recommend-price")
+    public ResponseEntity<ApiResponse<RecommendPriceResponseDto>> recommendPrice(
+        @Parameter(hidden = true) @UserId Long userId,
+        @Parameter(description = "기프티콘 아이디", required = true)
+        @RequestParam Long gifticonId
+    ) {
+        int recommendPrice = menuService.recommendPrice(userId, gifticonId);
+        return ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "적정 판매가 추천이 완료되었습니다.", RecommendPriceResponseDto.of(recommendPrice)));
     }
 }

@@ -11,5 +11,5 @@ import java.util.List;
 public interface MenuService {
     PriceHistoryResponseDto getPriceHistory(Long userId, Long gifticonId);
     void createMenu(MultipartFile file, CreateMenuRequestDto requestDto);
-    int recommendPrice(List<PriceHistoryDto> priceHistory, LocalDate expiresAt, int originalPrice);
+    int recommendPrice(Long userId, Long gifticonId);
 }

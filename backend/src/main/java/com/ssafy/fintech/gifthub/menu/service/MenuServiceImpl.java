@@ -69,8 +69,6 @@ public class MenuServiceImpl implements MenuService {
         List<PriceHistoryDto> history = recentPrices.stream()
                 .map(price -> PriceHistoryDto.of(price.getDate(), price.getAveragePrice()))
                 .collect(Collectors.toList());
-
-//        int aiRecommendPrice = recommendPrice(history, gifticon.getExpiresAt(), gifticon.getMenu().getPrice());
         return PriceHistoryResponseDto.of(todayAveragePrice, history);
     }
 
@@ -104,7 +102,26 @@ public class MenuServiceImpl implements MenuService {
     }
 
     @Override
-    public int recommendPrice(List<PriceHistoryDto> priceHistory, LocalDate expiresAt, int originalPrice) {
+    public int recommendPrice(Long userId, Long gifticonId) {
+        Gifticon gifticon = gifticonRepository.findById(gifticonId)
+                .orElseThrow(() -> CustomException.of(ErrorCode.GIFTICON_NOT_FOUND));
+
+        if (!Objects.equals(gifticon.getUser().getId(), userId)) {
+            throw CustomException.of(ErrorCode.GIFTICON_ACCESS_DENIED);
+        }
+
+        Menu menu = gifticon.getMenu();
+
+        List<MenuAveragePrice> recentPrices = menuAveragePriceRepository.findRecent7ByMenuId(menu.getId());
+        Collections.reverse(recentPrices);
+        List<PriceHistoryDto> history = recentPrices.stream()
+                .map(price -> PriceHistoryDto.of(price.getDate(), price.getAveragePrice()))
+                .collect(Collectors.toList());
+
+        return getRecommendPriceAI(history, gifticon.getExpiresAt(), gifticon.getMenu().getPrice());
+    }
+
+    private int getRecommendPriceAI(List<PriceHistoryDto> priceHistory, LocalDate expiresAt, int originalPrice) {
         String prompt = createPrompt(priceHistory, expiresAt, originalPrice);
         ChatRequest request = new ChatRequest(OPENAI_API_MODEL, prompt);
         ChatResponse response = webClient.post()
