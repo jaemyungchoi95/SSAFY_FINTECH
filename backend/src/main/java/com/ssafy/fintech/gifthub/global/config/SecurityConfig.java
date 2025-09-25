@@ -31,6 +31,14 @@ public class SecurityConfig {
             , "/api/gifticons"
             , "/api/posts/**"
             , "/api/posts/brand/**"
+            , "/api/menus"
+            , "/api/recommendations"
+            // Swagger UI 경로들
+            , "/swagger-ui/**"
+            , "/swagger-ui.html"
+            , "/api-docs/**"
+            , "/v3/api-docs/**"
+            , "/api/search"
     };
 
     // OAuth2 전용 엔드포인트
@@ -51,7 +59,7 @@ public class SecurityConfig {
                 // 퍼블릭 엔드포인트 (인증 없음)
                 .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                 // OAuth2 엔드포인트 (OAuth 처리)
-                .requestMatchers("/oauth2/**", "/login/**").permitAll()
+                .requestMatchers(OAUTH2_ENDPOINTS).permitAll()
                 // API 엔드포인트 (JWT 인증 필요)
                 .requestMatchers("/api/**").authenticated()
                 // 기타 경로
@@ -87,7 +95,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOriginPatterns(List.of("*"));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
 
