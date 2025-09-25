@@ -25,6 +25,7 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -40,26 +41,30 @@ public class GifticonController {
 
     @Operation(summary = "기프티콘 등록", description = "이미지 업로드 후 OCR을 통해 기프티콘 정보를 추출하여 등록합니다.")
     @PostMapping
-    public Mono<ResponseEntity<ApiResponse<Void>>> registerGifticon(
+    public Mono<ResponseEntity<ApiResponse<Map<String, Long>>>> registerGifticon(
             @Parameter(hidden = true) @UserId Long userId,
             @Parameter(description = "기프티콘 이미지 파일", required = true)
             @RequestPart("file") MultipartFile file) {
         return ocrService.extractGifticonInfo(file) // 기프티콘 정보 추출
-            .flatMap(ocrDto -> Mono.fromCallable(() -> {
-                // S3에 이미지 업로드
-                String dirName = "user-" + userId + "/" + ocrDto.brandName();
-                S3UploadDto s3Info = s3Service.upload(file, dirName);
-                log.info("S3 이미지 저장 성공, URL = {}", s3Info.getFileUrl());
-                S3Image s3Image = S3Image.create(s3Info.getBucket(), s3Info.getS3Key());
-                // Gifticon 저장
-                try {
-                    gifticonService.saveGifticon(ocrDto, userId, s3Image);
-                } catch (Exception e) {
-                    s3Service.deleteFile(s3Image.getS3Key());
-                }
-                return s3Info;
-            }).subscribeOn(Schedulers.boundedElastic()))
-            .thenReturn(ResponseEntity.ok(ApiResponse.of(HttpStatus.OK, "기프티콘 등록에 성공하였습니다.", null)));
+                .flatMap(ocrDto -> Mono.fromCallable(() -> {
+                    // S3에 이미지 업로드
+                    String dirName = "user-" + userId + "/" + ocrDto.brandName();
+                    S3UploadDto s3Info = s3Service.upload(file, dirName);
+                    log.info("S3 이미지 저장 성공, URL = {}", s3Info.getFileUrl());
+                    S3Image s3Image = S3Image.create(s3Info.getBucket(), s3Info.getS3Key());
+                    // Gifticon 저장
+                    try {
+                        return gifticonService.saveGifticon(ocrDto, userId, s3Image);
+                    } catch (Exception e) {
+                        s3Service.deleteFile(s3Image.getS3Key());
+                        throw e;
+                    }
+                }).subscribeOn(Schedulers.boundedElastic()))
+                .map(savedGifticon -> ResponseEntity.ok(ApiResponse.of(
+                        HttpStatus.OK,
+                        "기프티콘 등록에 성공하였습니다.",
+                        Map.of("gifticonId", savedGifticon.getId())
+                )));
     }
 
     @Operation(summary = "기프티콘 상태별 개수 조회", description = "사용자의 기프티콘을 상태별로 개수를 조회합니다.")

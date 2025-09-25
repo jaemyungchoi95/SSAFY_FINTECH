@@ -42,7 +42,7 @@ public class GifticonServiceImpl implements GifticonService {
 
     @Override
     @Transactional
-    public void saveGifticon(GifticonOcrDto ocrDto, Long userId, S3Image s3Image) {
+    public Gifticon saveGifticon(GifticonOcrDto ocrDto, Long userId, S3Image s3Image) {
         Menu menu = menuRepository.findById(ocrDto.menuId())
                 .orElseThrow(() -> CustomException.of(ErrorCode.MENU_NOT_FOUND));
         User user = userRepository.findById(userId)
@@ -57,7 +57,7 @@ public class GifticonServiceImpl implements GifticonService {
                 .menu(menu)
                 .s3Image(managedS3Image)
                 .build();
-        gifticonRepository.save(gifticon);
+        return gifticonRepository.save(gifticon);
     }
 
     @Override
