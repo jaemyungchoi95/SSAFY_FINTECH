@@ -96,6 +96,7 @@ public class UserServiceImpl implements UserService {
             throw CustomException.of(ErrorCode.USER_DELETED);
         }
 
+        // 탈퇴시 잔액 0원 처리
         user.balanceToZero();
 
         user.markAsDeleted();
