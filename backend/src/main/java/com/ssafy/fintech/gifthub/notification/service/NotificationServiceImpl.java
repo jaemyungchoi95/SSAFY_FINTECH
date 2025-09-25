@@ -2,9 +2,12 @@ package com.ssafy.fintech.gifthub.notification.service;
 
 import com.ssafy.fintech.gifthub.forks.entity.Fork;
 import com.ssafy.fintech.gifthub.forks.repository.ForkRepository;
+import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
+import com.ssafy.fintech.gifthub.gifticon.repository.GifticonRepository;
 import com.ssafy.fintech.gifthub.global.common.CursorTokenUtil;
 import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
+import com.ssafy.fintech.gifthub.menu.entity.Menu;
 import com.ssafy.fintech.gifthub.notification.dto.response.NotificationListResponseDto;
 import com.ssafy.fintech.gifthub.notification.dto.response.NotificationResponseDto;
 import com.ssafy.fintech.gifthub.notification.dto.response.UnreadCountResponseDto;
@@ -13,6 +16,8 @@ import com.ssafy.fintech.gifthub.notification.entity.NotificationType;
 import com.ssafy.fintech.gifthub.notification.repository.NotificationRepository;
 import com.ssafy.fintech.gifthub.post.entity.Post;
 import com.ssafy.fintech.gifthub.post.repository.PostRepository;
+import com.ssafy.fintech.gifthub.s3.service.S3Service;
+import com.ssafy.fintech.gifthub.s3image.entity.S3Image;
 import com.ssafy.fintech.gifthub.user.entity.User;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,12 +39,20 @@ public class NotificationServiceImpl implements NotificationService {
     private final UserRepository userRepository;
     private final PostRepository postRepository;
     private final ForkRepository forkRepository;
-
+    private final GifticonRepository gifticonRepository;
+    private final S3Service s3Service;
 
     @Transactional
     @Override
     public NotificationResponseDto createNotification(Long recipientUserId, String title, String body,
                                                       NotificationType type, Long postId, Long forkId) {
+        return createNotification(recipientUserId, title, body, type, postId, forkId, null);
+    }
+
+    @Transactional
+    @Override
+    public NotificationResponseDto createNotification(Long recipientUserId, String title, String body,
+                                                      NotificationType type, Long postId, Long forkId, Long gifticonId) {
         // 수신자 조회 (없으면 예외 발생)
         User recipient = userRepository.findById(recipientUserId)
                 .orElseThrow(() -> CustomException.of(ErrorCode.USER_NOT_FOUND));
@@ -47,20 +60,26 @@ public class NotificationServiceImpl implements NotificationService {
         // Post 연관관계 처리 (nullable)
         Post post = postId != null ? postRepository.findById(postId).orElse(null) : null;
 
-        // Fork 연관관계 처리 (nullable) - 기존 null 처리에서 실제 조회로 변경
+        // Fork 연관관계 처리 (nullable)
         Fork fork = forkId != null ? forkRepository.findById(forkId).orElse(null) : null;
 
-        // Notification 엔티티 생성 (fork 파라미터를 실제 조회된 Fork 엔티티로 설정)
-        Notification notification = Notification.of(title, body, type, recipient, post, fork);
+        // Gifticon 연관관계 처리 (nullable)
+        Gifticon gifticon = gifticonId != null ? gifticonRepository.findById(gifticonId).orElse(null) : null;
+
+        // Notification 엔티티 생성
+        Notification notification = Notification.of(title, body, type, recipient, post, fork, gifticon);
 
         // DB에 저장하고 반환된 엔티티를 사용해야 id 값이 세팅됨
         Notification saved = notificationRepository.save(notification);
 
-        log.info("알림 생성 완료 - recipientId: {}, type: {}, title: {}, forkId: {}",
-                recipientUserId, type, title, forkId);
+        log.info("알림 생성 완료 - recipientId: {}, type: {}, title: {}, gifticonId: {}",
+                recipientUserId, type, title, gifticonId);
+
+        // 메뉴 이미지 URL 생성
+        String menuImageUrl = getMenuImageUrl(saved);
 
         // 저장된 엔티티 기반으로 DTO 변환 후 반환
-        return NotificationResponseDto.from(saved);
+        return NotificationResponseDto.from(saved, menuImageUrl);
     }
 
     @Override
@@ -82,7 +101,10 @@ public class NotificationServiceImpl implements NotificationService {
                 );
 
         List<NotificationResponseDto> notificationDtos = notifications.stream()
-                .map(NotificationResponseDto::from)
+                .map(notification -> {
+                    String menuImageUrl = getMenuImageUrl(notification);
+                    return NotificationResponseDto.from(notification, menuImageUrl);
+                })
                 .toList();
 
         return NotificationListResponseDto.of(nextCursor, limit, notificationDtos);
@@ -101,5 +123,42 @@ public class NotificationServiceImpl implements NotificationService {
                 .orElseThrow(() -> CustomException.of(ErrorCode.NOTIFICATION_NOT_FOUND));
         notification.markAsRead();
         log.info("알림 읽음 처리 완료 - userId: {}, notificationId: {}", userId, notificationId);
+    }
+
+    /**
+     * 알림 타입별로 메뉴 이미지 URL을 생성하는 메서드
+     */
+    private String getMenuImageUrl(Notification notification) {
+        try {
+            Menu menu = null;
+
+            switch (notification.getType()) {
+                case FORK_CREATED, FORK_ACCEPTED, FORK_REJECTED, ORDER_COMPLETED -> {
+                    // 찔러보기 및 거래 완료 관련 알림: Post를 통해 메뉴 정보 가져오기
+                    if (notification.getPost() != null) {
+                        menu = notification.getPost().getGifticon().getMenu();
+                    }
+                }
+                case GIFTICON_EXPIRE_SOON -> {
+                    // 기프티콘 만료 알림: Gifticon을 통해 메뉴 정보 가져오기
+                    if (notification.getGifticon() != null) {
+                        menu = notification.getGifticon().getMenu();
+                    }
+                }
+            }
+
+            if (menu != null) {
+                S3Image menuImage = menu.getS3Image();
+                if (menuImage != null) {
+                    return s3Service.getPresignedUrl(menuImage.getBucket(), menuImage.getS3Key());
+                }
+            }
+
+            return null;
+        } catch (Exception e) {
+            log.error("메뉴 이미지 URL 생성 실패 - notificationId: {}, error: {}",
+                    notification.getId(), e.getMessage());
+            return null;
+        }
     }
 }

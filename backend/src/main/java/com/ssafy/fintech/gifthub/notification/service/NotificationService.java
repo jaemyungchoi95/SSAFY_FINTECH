@@ -12,7 +12,10 @@ public interface NotificationService {
     NotificationResponseDto createNotification(Long recipientUserId, String title, String body,
                                                NotificationType type, Long postId, Long forkId);
 
-    // cursor 타입을 String 으로 변경
+    @Transactional
+    NotificationResponseDto createNotification(Long recipientUserId, String title, String body,
+                                               NotificationType type, Long postId, Long forkId, Long gifticonId);
+
     NotificationListResponseDto getMyNotifications(Long userId, String cursor, int limit);
 
     UnreadCountResponseDto getUnreadCount(Long userId);

@@ -1,8 +1,9 @@
 package com.ssafy.fintech.gifthub.notification.entity;
 
-import com.ssafy.fintech.gifthub.forks.entity.Fork;
-import com.ssafy.fintech.gifthub.post.entity.Post;
 import com.ssafy.fintech.gifthub.user.entity.User;
+import com.ssafy.fintech.gifthub.post.entity.Post;
+import com.ssafy.fintech.gifthub.forks.entity.Fork;
+import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -52,8 +53,17 @@ public class Notification {
     @JoinColumn(name = "fork_id")
     private Fork fork;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "gifticon_id")
+    private Gifticon gifticon;
+
     public static Notification of(String title, String body, NotificationType type,
                                   User recipient, Post post, Fork fork) {
+        return of(title, body, type, recipient, post, fork, null);
+    }
+
+    public static Notification of(String title, String body, NotificationType type,
+                                  User recipient, Post post, Fork fork, Gifticon gifticon) {
         return Notification.builder()
                 .title(title)
                 .body(body)
@@ -61,6 +71,7 @@ public class Notification {
                 .recipient(recipient)
                 .post(post)
                 .fork(fork)
+                .gifticon(gifticon)
                 .isRead(false)
                 .build();
     }
