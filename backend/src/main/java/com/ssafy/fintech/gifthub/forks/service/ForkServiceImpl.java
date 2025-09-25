@@ -47,6 +47,7 @@ public class ForkServiceImpl implements ForkService {
     private final BankingSystemUtil bankingSystemUtil;
     private final ApplicationEventPublisher eventPublisher; //  이벤트 발행을 위한 의존성 추가
     private final S3Service s3Service;
+    private final com.ssafy.fintech.gifthub.global.service.RedisService redisService;
 
     @Transactional
     @Override
@@ -181,6 +182,13 @@ public class ForkServiceImpl implements ForkService {
             refundOtherPendingOffers(fork.getPost(), fork);
 
             postRepository.save(fork.getPost());
+
+            // Redis에 거래가 추가
+            redisService.addPriceInfo(
+                fork.getPost().getGifticon().getMenu().getBrand().getName(),
+                fork.getPost().getGifticon().getMenu().getName(),
+                fork.getOfferedPrice()
+            );
 
             //  찔러보기 수락 이벤트 발행 (구매자에게 알림)
             eventPublisher.publishEvent(new ForkAcceptedEvent(
