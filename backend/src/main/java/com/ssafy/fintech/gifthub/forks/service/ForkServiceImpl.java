@@ -184,6 +184,7 @@ public class ForkServiceImpl implements ForkService {
             postRepository.save(fork.getPost());
 
             // Redis에 거래가 추가
+            log.info("redisService.addPriceInfo");
             redisService.addPriceInfo(
                 fork.getPost().getGifticon().getMenu().getBrand().getName(),
                 fork.getPost().getGifticon().getMenu().getName(),
