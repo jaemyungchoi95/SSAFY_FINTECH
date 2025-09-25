@@ -61,7 +61,7 @@ public class GifticonController {
                 .map(savedGifticon -> ResponseEntity.ok(ApiResponse.of(
                         HttpStatus.OK,
                         "기프티콘 등록에 성공하였습니다.",
-                        Map.of("gifticonId", savedGifticon.getId())
+                        Map.of("gifticon_id", savedGifticon.getId())
                 )));
     }
 
