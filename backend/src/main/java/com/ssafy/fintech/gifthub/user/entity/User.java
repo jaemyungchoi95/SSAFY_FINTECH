@@ -34,6 +34,7 @@ public class User {
     @Column(nullable = false)
     private int balance;
 
+    @Builder.Default
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Gifticon> gifticons = new ArrayList<>();
 
@@ -59,5 +60,20 @@ public class User {
         if (email != null && !email.isBlank()) {
             this.email = email;
         }
+    }
+    public void balanceToZero() {
+        this.balance = 0;
+    }
+
+    public void markAsDeleted() {
+        this.deletedAt = LocalDateTime.now();
+    }
+
+    public boolean isDeleted() {
+        return this.deletedAt != null;
+    }
+
+    public void reactivate() {
+        this.deletedAt = null;
     }
 }
