@@ -36,6 +36,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final ForkRepository forkRepository;
     private final ForkService forkService;
     private final ApplicationEventPublisher eventPublisher; //  이벤트 발행을 위한 의존성 추가
+    private final com.ssafy.fintech.gifthub.global.service.RedisService redisService;
 
     @Transactional
     @Override
@@ -81,6 +82,13 @@ public class PaymentServiceImpl implements PaymentService {
             // 해당 게시글의 모든 PENDING 상태 가격 제안을 취소 처리
             int cancelledForksCount = forkRepository.cancelForksByPostId(postId);
 
+            // Redis에 거래가 추가
+            redisService.addPriceInfo(
+                post.getGifticon().getMenu().getBrand().getName(),
+                post.getGifticon().getMenu().getName(),
+                post.getPrice()
+            );
+
             //  즉시구매 완료 이벤트 발행 (판매자, 구매자 모두에게 알림)
             eventPublisher.publishEvent(new OrderCompletedEvent(
                     savedPayment.getId(),
@@ -89,6 +97,8 @@ public class PaymentServiceImpl implements PaymentService {
                     seller.getId(),
                     null  // forkId는 null (즉시구매이므로)
             ));
+
+
 
             log.info("즉시구매 성공 - paymentId: {}, 새 소유주: {}, 취소된 가격 제안 수: {}",
                     savedPayment.getId(), buyer.getEmail(), cancelledForksCount);
