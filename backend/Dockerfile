@@ -1,5 +1,5 @@
 # Build stage
-FROM eclipse-temurin:21-jdk-slim AS builder
+FROM mcr.microsoft.com/openjdk/jdk:21-ubuntu AS builder
 
 WORKDIR /app
 
@@ -21,7 +21,7 @@ COPY src src
 RUN ./gradlew bootJar --no-daemon
 
 # Runtime stage
-FROM eclipse-temurin:21-jre-slim
+FROM mcr.microsoft.com/openjdk/jdk:21-ubuntu
 
 WORKDIR /app
 
