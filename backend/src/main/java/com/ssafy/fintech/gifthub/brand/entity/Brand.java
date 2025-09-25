@@ -1,5 +1,6 @@
 package com.ssafy.fintech.gifthub.brand.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ssafy.fintech.gifthub.menu.entity.Menu;
 import com.ssafy.fintech.gifthub.s3image.entity.S3Image;
 import jakarta.persistence.*;
@@ -26,14 +27,10 @@ public class Brand {
     @Column(nullable = false)
     private String name;
 
-    @Column(name = "english_name")
-    private String englishName;
-
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "s3_image_id")
     private S3Image s3Image;
 
-    @Builder.Default
     @OneToMany(mappedBy = "brand", cascade = CascadeType.ALL)
     private List<Menu> menus = new ArrayList<>();
 }

@@ -66,26 +66,4 @@ public class JwtUtil {
             return false;
         }
     }
-
-    /**
-     * 토큰의 만료 시간을 반환
-     */
-    public Date getExpirationFromToken(String token) {
-        Claims claims = Jwts.parser()
-                .setSigningKey(secretKey)
-                .build()
-                .parseClaimsJws(token)
-                .getBody();
-        return claims.getExpiration();
-    }
-
-    /**
-     * 토큰의 남은 만료 시간을 초 단위로 반환
-     */
-    public long getRemainingExpirationSeconds(String token) {
-        Date expiration = getExpirationFromToken(token);
-        Date now = new Date();
-        long remainingTime = expiration.getTime() - now.getTime();
-        return Math.max(0, remainingTime / 1000); // 초 단위로 반환, 음수면 0
-    }
 }

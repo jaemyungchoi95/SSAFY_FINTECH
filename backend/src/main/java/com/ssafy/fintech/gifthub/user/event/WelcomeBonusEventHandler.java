@@ -18,21 +18,18 @@ public class WelcomeBonusEventHandler {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public void handleUserRegistered(UserRegisteredEvent event) {
-        // 신규 사용자 또는 재가입 사용자인 경우 보너스 지급
-        if (event.isNewUser() || event.isReactivatedUser()) {
-            String eventType = event.isNewUser() ? "신규 사용자 가입" : "재가입";
-            log.info("{} 이벤트 수신 - 사용자: {}", eventType, event.user().getEmail());
+        // 신규 사용자인 경우에만 보너스 지급
+        if (event.isNewUser()) {
+            log.info("신규 사용자 가입 이벤트 수신 - 사용자: {}", event.user().getEmail());
 
             boolean success = welcomeBonusService.grantWelcomeBonus(event.user());
 
             if (success) {
-                log.info("{} 축하 보너스 지급 완료 - 사용자: {}, 보너스: {}원",
-                        eventType,
+                log.info("신규 사용자 가입 축하 보너스 지급 완료 - 사용자: {}, 보너스: {}원",
                         event.user().getEmail(),
                         welcomeBonusService.getWelcomeBonusAmount());
             } else {
-                log.error("{} 축하 보너스 지급 실패 - 사용자: {}",
-                        eventType,
+                log.error("신규 사용자 가입 축하 보너스 지급 실패 - 사용자: {}",
                         event.user().getEmail());
             }
         } else {

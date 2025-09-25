@@ -7,8 +7,7 @@ public enum GifticonStatus {
     AVAILABLE("사용가능"),
     USED("사용완료"),
     FOR_SALE("판매중"),
-    EXPIRED("기간만료"),
-    DELETED("삭제됨");
+    EXPIRED("기간만료");
 
     private final String description;
 

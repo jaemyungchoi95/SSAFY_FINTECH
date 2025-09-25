@@ -10,6 +10,4 @@ public interface UserService {
     UserDetailResponseDto getMe(Long userId);
 
     void deleteMe(Long userId);
-
-    void logout(String token);
 }

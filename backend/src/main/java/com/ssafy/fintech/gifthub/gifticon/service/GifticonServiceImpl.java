@@ -1,8 +1,8 @@
 package com.ssafy.fintech.gifthub.gifticon.service;
 
 import com.ssafy.fintech.gifthub.gifticon.dto.GifticonDto;
-import com.ssafy.fintech.gifthub.gifticon.dto.GifticonQueryResultDto;
 import com.ssafy.fintech.gifthub.gifticon.dto.GifticonStatusCountResponseDto;
+import com.ssafy.fintech.gifthub.gifticon.dto.GifticonQueryResultDto;
 import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
 import com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus;
 import com.ssafy.fintech.gifthub.gifticon.repository.GifticonRepository;
@@ -27,6 +27,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -43,12 +44,13 @@ public class GifticonServiceImpl implements GifticonService {
     @Override
     @Transactional
     public void saveGifticon(GifticonOcrDto ocrDto, Long userId, S3Image s3Image) {
-        Menu menu = menuRepository.findById(ocrDto.menuId())
-                .orElseThrow(() -> CustomException.of(ErrorCode.MENU_NOT_FOUND));
+        Menu menu = menuRepository.findFirstByMenuNameAndBrandName(ocrDto.getTitle(), ocrDto.getBrand())
+                .orElseThrow(() -> CustomException.of(ErrorCode.BRAND_TITLE_NOT_MATCHED));
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> CustomException.of(ErrorCode.USER_NOT_FOUND));
+
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        LocalDate expiresAt = LocalDate.parse(ocrDto.expiresAt(), formatter);
+        LocalDate expiresAt = LocalDate.parse(ocrDto.getExpiresAt(), formatter);
         S3Image managedS3Image = s3ImageRepository.save(s3Image);
         Gifticon gifticon = Gifticon.builder()
                 .user(user)
@@ -123,17 +125,5 @@ public class GifticonServiceImpl implements GifticonService {
                     return GifticonDto.from(dto, presignedUrl);
                 })
                 .collect(Collectors.toList());
-    }
-
-    @Override
-    @Transactional
-    public void useGifticon(String gifticonId, Long userId) {
-        Gifticon gifticon = gifticonRepository.findById(Long.valueOf(gifticonId))
-                .orElseThrow(() -> CustomException.of(ErrorCode.GIFTICON_NOT_FOUND));
-        if (!gifticon.getUser().getId().equals(userId)) {
-            throw CustomException.of(ErrorCode.GIFTICON_ACCESS_DENIED);
-        }
-        gifticon.use();
-        gifticonRepository.save(gifticon);
     }
 }
