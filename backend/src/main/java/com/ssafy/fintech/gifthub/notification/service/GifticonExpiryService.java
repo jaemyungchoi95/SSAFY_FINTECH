@@ -59,7 +59,8 @@ public class GifticonExpiryService {
                         body,
                         NotificationType.GIFTICON_EXPIRE_SOON,
                         null, // postId 없음
-                        null  // forkId 없음
+                        null, // forkId 없음
+                        gifticon.getId() // gifticonId 추가
                 );
 
                 log.info("{}후 만료 알림 발송 완료 - gifticonId: {}, userId: {}, menu: {}",
@@ -86,18 +87,7 @@ public class GifticonExpiryService {
     /**
      *  D-Day 계산 (현재는 미사용, 필요시 활용)
      */
-    private long getDaysUntilExpiry(LocalDate expiresAt) {
+    private int calculateDaysUntilExpiry(LocalDate expiresAt) {
         return Period.between(LocalDate.now(), expiresAt).getDays();
-    }
-
-    /**
-     *  특정 기간 범위의 만료 기프티콘 조회 (관리용)
-     */
-    @Transactional(readOnly = true)
-    public List<Gifticon> getExpiringGifticonsInRange(int startDays, int endDays) {
-        LocalDate startDate = LocalDate.now().plusDays(startDays);
-        LocalDate endDate = LocalDate.now().plusDays(endDays);
-
-        return gifticonRepository.findExpiringGifticonsBetween(startDate, endDate);
     }
 }

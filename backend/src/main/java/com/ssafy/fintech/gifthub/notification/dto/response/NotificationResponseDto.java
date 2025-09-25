@@ -13,11 +13,12 @@ public record NotificationResponseDto(
         LocalDateTime createdAt,
         Long postId,
         Long forkId,
-        Integer price,         // 원래 판매가
-        Integer offeredPrice,   // 찔러본 가격
-        Long recipientUserId
+        Integer price,
+        Integer offeredPrice,
+        Long recipientUserId,
+        String menuImageUrl
 ) {
-    public static NotificationResponseDto from(Notification n) {
+    public static NotificationResponseDto from(Notification n, String menuImageUrl) {
         // 찔러보기 관련 알림인지 확인
         boolean isForkNotification = n.getType() == NotificationType.FORK_CREATED ||
                 n.getType() == NotificationType.FORK_ACCEPTED ||
@@ -42,7 +43,8 @@ public record NotificationResponseDto(
                 n.getFork() != null ? n.getFork().getId() : null,
                 price,
                 offeredPrice,
-                n.getRecipient().getId()
+                n.getRecipient().getId(),
+                menuImageUrl
         );
     }
 }
