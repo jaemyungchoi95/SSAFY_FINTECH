@@ -11,7 +11,6 @@ import com.ssafy.fintech.gifthub.ocr.service.OcrService;
 import com.ssafy.fintech.gifthub.s3.dto.S3UploadDto;
 import com.ssafy.fintech.gifthub.s3.service.S3Service;
 import com.ssafy.fintech.gifthub.s3image.entity.S3Image;
-import com.ssafy.fintech.gifthub.s3image.service.S3ImageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,7 +35,6 @@ public class GifticonController {
 
     private final OcrService ocrService;
     private final S3Service s3Service;
-    private final S3ImageService s3ImageService;
     private final GifticonService gifticonService;
 
     @Operation(summary = "기프티콘 등록", description = "이미지 업로드 후 OCR을 통해 기프티콘 정보를 추출하여 등록합니다.")

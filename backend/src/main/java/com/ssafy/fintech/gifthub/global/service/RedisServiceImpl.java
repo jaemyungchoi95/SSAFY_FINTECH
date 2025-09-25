@@ -4,6 +4,7 @@ import com.ssafy.fintech.gifthub.global.dto.PriceInfo;
 import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RedisServiceImpl implements RedisService {
@@ -39,5 +41,6 @@ public class RedisServiceImpl implements RedisService {
         ValueOperations<String, Object> valueOperations = redisTemplate.opsForValue();
         String key = "price:" + brand + ":" + menu + ":" + date.format(DateTimeFormatter.ISO_LOCAL_DATE);
         valueOperations.set(key, priceInfo);
+        log.info("Redis 거래 정보 저장 key = {}, priceInfo = {}", key, priceInfo);
     }
 }
