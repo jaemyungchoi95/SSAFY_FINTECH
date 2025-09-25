@@ -1,7 +1,6 @@
 package com.ssafy.fintech.gifthub.global.common;
 
 import lombok.extern.slf4j.Slf4j;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -16,7 +15,7 @@ public final class CursorTokenUtil {
     private CursorTokenUtil(){}
 
     public enum SortMode {
-        LATEST, EXPIRY_ASC, PRICE_ASC, RECOMMENDATION
+        LATEST, EXPIRY_ASC, PRICE_ASC
     }
 
     public record Payload(String mode, String k1, Long k2) {
@@ -34,10 +33,6 @@ public final class CursorTokenUtil {
         public int k1AsInt(){
             validateModeForInt();
             return Integer.parseInt(k1);
-        }
-        public double k1AsDouble(){
-            validateModeForDouble();
-            return Double.parseDouble(k1);
         }
 
         private void validateModeForDateTime() {
@@ -57,12 +52,6 @@ public final class CursorTokenUtil {
                 throw new IllegalStateException("k1AsInt() can only be called for PRICE_ASC mode, but current mode is: " + mode);
             }
         }
-
-        private void validateModeForDouble() {
-            if (!SortMode.RECOMMENDATION.name().equals(mode)) {
-                throw new IllegalStateException("k1AsDouble() can only be called for RECOMMENDATION mode, but current mode is: " + mode);
-            }
-        }
     }
 
     public static String encodeLatest(LocalDateTime createdAt, Long id) {
@@ -73,9 +62,6 @@ public final class CursorTokenUtil {
     }
     public static String encodePrice(int price, Long id) {
         return encode(new Payload(SortMode.PRICE_ASC.name(), Integer.toString(price), id));
-    }
-    public static String encodeRecommendation(double score, Long id) {
-        return encode(new Payload(SortMode.RECOMMENDATION.name(), Double.toString(score), id));
     }
 
     private static String encode(Payload p){
@@ -128,7 +114,6 @@ public final class CursorTokenUtil {
                 case LATEST -> LocalDateTime.parse(k1, ISO_DT);
                 case EXPIRY_ASC -> LocalDate.parse(k1, ISO_DATE);
                 case PRICE_ASC -> Integer.parseInt(k1);
-                case RECOMMENDATION -> Double.parseDouble(k1);
             }
             log.debug("Cursor decode - k1 format validation passed for mode {} with value '{}'", mode, k1);
         } catch (Exception e) {

@@ -73,11 +73,6 @@ public class S3ServiceImpl implements S3Service {
     }
 
     @Override
-    public void deleteFile(String objectKey) {
-        amazonS3Client.deleteObject(bucket, objectKey);
-    }
-
-    @Override
     @Transactional
     public S3UploadDto uploadWithKey(MultipartFile multipartFile, String s3Key) {
         ObjectMetadata metadata = new ObjectMetadata();

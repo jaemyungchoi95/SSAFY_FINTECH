@@ -64,7 +64,7 @@ public class Gifticon {
     }
 
     public void use() {
-        if (this.status != GifticonStatus.AVAILABLE) {
+        if (this.status == GifticonStatus.USED) {
             throw CustomException.of(ErrorCode.INVALID_GIFTICON_STATE);
         }
         this.status = GifticonStatus.USED;
@@ -76,9 +76,5 @@ public class Gifticon {
         }
         this.user = newOwner;
         this.status = GifticonStatus.AVAILABLE;
-    }
-
-    public void markAsDeleted() {
-        this.status = GifticonStatus.DELETED;
     }
 }

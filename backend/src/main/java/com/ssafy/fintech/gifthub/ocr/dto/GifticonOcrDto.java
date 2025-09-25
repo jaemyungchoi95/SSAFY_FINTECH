@@ -1,10 +1,15 @@
 package com.ssafy.fintech.gifthub.ocr.dto;
 
-public record GifticonOcrDto(
-        Long brandId,
-        String brandName,
-        Long menuId,
-        String menuTitle,
-        String expiresAt
-) {
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+
+@Getter
+@ToString
+@NoArgsConstructor
+public class GifticonOcrDto {
+    private String title;
+    private String expiresAt;
+    private String brand;
 }

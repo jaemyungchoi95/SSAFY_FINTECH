@@ -1,11 +1,9 @@
 package com.ssafy.fintech.gifthub.payments.service;
 
-import com.ssafy.fintech.gifthub.forks.repository.ForkRepository;
 import com.ssafy.fintech.gifthub.forks.service.ForkService;
 import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.global.util.BankingSystemUtil;
-import com.ssafy.fintech.gifthub.notification.event.OrderCompletedEvent;
 import com.ssafy.fintech.gifthub.payments.dto.PaymentResult;
 import com.ssafy.fintech.gifthub.payments.dto.request.OfferPurchaseRequestDto;
 import com.ssafy.fintech.gifthub.payments.dto.response.InstancePurchaseResponseDto;
@@ -19,7 +17,6 @@ import com.ssafy.fintech.gifthub.user.entity.User;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,9 +30,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PostRepository postRepository;
     private final UserRepository userRepository;
     private final BankingSystemUtil bankingSystemUtil;
-    private final ForkRepository forkRepository;
     private final ForkService forkService;
-    private final ApplicationEventPublisher eventPublisher; //  이벤트 발행을 위한 의존성 추가
 
     @Transactional
     @Override
@@ -62,6 +57,7 @@ public class PaymentServiceImpl implements PaymentService {
             throw CustomException.of(ErrorCode.INSUFFICIENT_BALANCE);
         }
 
+
         Payment payment = Payment.startOfPaymentInstance(
                 post.getPrice(),
                 post,
@@ -78,20 +74,7 @@ public class PaymentServiceImpl implements PaymentService {
             // 기프티콘 소유주를 구매자로 변경
             post.getGifticon().transferOwnership(buyer);
 
-            // 해당 게시글의 모든 PENDING 상태 가격 제안을 취소 처리
-            int cancelledForksCount = forkRepository.cancelForksByPostId(postId);
-
-            //  즉시구매 완료 이벤트 발행 (판매자, 구매자 모두에게 알림)
-            eventPublisher.publishEvent(new OrderCompletedEvent(
-                    savedPayment.getId(),
-                    post.getId(),
-                    buyer.getId(),
-                    seller.getId(),
-                    null  // forkId는 null (즉시구매이므로)
-            ));
-
-            log.info("즉시구매 성공 - paymentId: {}, 새 소유주: {}, 취소된 가격 제안 수: {}",
-                    savedPayment.getId(), buyer.getEmail(), cancelledForksCount);
+            log.info("즉시구매 성공 - paymentId: {}, 새 소유주: {}", savedPayment.getId(), buyer.getEmail());
         } else {
             savedPayment.fail();
             log.error("즉시구매 실패 - paymentId: {}, 사유: {}", savedPayment.getId(), result.message());
@@ -124,4 +107,5 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentActionResponseDto cancelOffer(Long forkId, Long buyerUserId) {
         return forkService.cancelOffer(forkId, buyerUserId);
     }
+
 }

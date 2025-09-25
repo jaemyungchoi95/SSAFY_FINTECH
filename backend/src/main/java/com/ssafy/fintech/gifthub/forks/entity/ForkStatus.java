@@ -4,6 +4,5 @@ public enum ForkStatus {
     PENDING,
     ACCEPTED,
     REJECTED,
-    OFFER_EXPIRED,
-    CANCELLED
+    OFFER_EXPIRED
 }

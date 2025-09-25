@@ -7,5 +7,4 @@ import org.springframework.web.multipart.MultipartFile;
 public interface MenuService {
     PriceHistoryResponseDto getPriceHistory(Long userId, Long gifticonId);
     void createMenu(MultipartFile file, CreateMenuRequestDto requestDto);
-    int recommendPrice(Long userId, Long gifticonId);
 }
