@@ -96,6 +96,8 @@ public class UserServiceImpl implements UserService {
             throw CustomException.of(ErrorCode.USER_DELETED);
         }
 
+        user.balanceToZero();
+
         user.markAsDeleted();
         userRepository.save(user);
 
