@@ -7,9 +7,9 @@ deploy-backend:
     - gifthub
   script:
     - echo "=== GiftHub Backend Deploy Start ==="
-    - cd /home/ubuntu/S13P21A107/backend
-    - git reset --hard
-    - git pull origin backend
+    # 최신 코드가 clone된 디렉토리(자동)에서 실행됨
+    - cp /home/gitlab-runner/gifthub-backend/.env .
+    - cp /home/gitlab-runner/gifthub-backend/.env.docker .
     - docker-compose down
     - docker-compose up -d --build
     - echo "=== GiftHub Backend Deploy Done ==="
