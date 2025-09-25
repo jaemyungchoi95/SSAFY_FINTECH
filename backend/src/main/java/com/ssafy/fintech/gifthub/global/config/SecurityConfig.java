@@ -32,6 +32,7 @@ public class SecurityConfig {
             , "/api/posts/**"
             , "/api/posts/brand/**"
             , "/api/menus"
+            , "/api/recommendations"
             // Swagger UI 경로들
             , "/swagger-ui/**"
             , "/swagger-ui.html"
