@@ -7,7 +7,7 @@ deploy-backend:
     - gifthub
   script:
     - echo "=== GiftHub Backend Deploy Start ==="
-    # 최신 코드가 clone된 디렉토리(자동)에서 실행됨
+    - cd backend
     - cp /home/gitlab-runner/gifthub-backend/.env .
     - cp /home/gitlab-runner/gifthub-backend/.env.docker .
     - docker-compose down
@@ -15,3 +15,4 @@ deploy-backend:
     - echo "=== GiftHub Backend Deploy Done ==="
   only:
     - backend
+
