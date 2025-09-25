@@ -10,6 +10,6 @@ import java.util.Optional;
 
 @Repository
 public interface MenuRepository extends JpaRepository<Menu, Long> {
-    @Query("SELECT m FROM Menu m JOIN m.brand b WHERE m.title = :menuName AND b.name = :brandName")
-    Optional<Menu> findFirstByMenuNameAndBrandName(@Param("menuName") String menuName, @Param("brandName") String brandName);
+    @Query("SELECT m FROM Menu m JOIN m.brand b WHERE m.title = :menuTitle AND b.name = :brandName")
+    Optional<Menu> findFirstByMenuNameAndBrandName(@Param("menuTitle") String menuName, @Param("brandName") String brandName);
 }
