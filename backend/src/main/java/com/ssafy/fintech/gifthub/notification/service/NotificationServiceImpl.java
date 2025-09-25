@@ -127,50 +127,56 @@ public class NotificationServiceImpl implements NotificationService {
 
     /**
      * 알림 타입별로 메뉴 이미지 URL을 생성하는 메서드
+     * gifticon_id가 null인 기존 데이터도 처리할 수 있도록 개선
      */
     private String getMenuImageUrl(Notification notification) {
         try {
             Menu menu = null;
 
-            log.debug("메뉴 이미지 URL 생성 시작 - notificationId: {}, type: {}, postId: {}, gifticonId: {}",
+            log.debug("메뉴 이미지 URL 생성 시도 - notificationId: {}, type: {}, postId: {}, gifticonId: {}",
                     notification.getId(), notification.getType(),
                     notification.getPost() != null ? notification.getPost().getId() : null,
                     notification.getGifticon() != null ? notification.getGifticon().getId() : null);
 
-            switch (notification.getType()) {
-                case FORK_CREATED, FORK_ACCEPTED, FORK_REJECTED, ORDER_COMPLETED -> {
-                    // 찔러보기 및 거래 완료 관련 알림: Post를 통해 메뉴 정보 가져오기
-                    if (notification.getPost() != null) {
-                        try {
-                            Gifticon gifticon = notification.getPost().getGifticon();
-                            if (gifticon != null) {
-                                menu = gifticon.getMenu();
-                            } else {
-                                log.warn("Post의 Gifticon이 null - notificationId: {}, postId: {}",
-                                        notification.getId(), notification.getPost().getId());
-                            }
-                        } catch (Exception e) {
-                            log.error("Post를 통한 메뉴 정보 조회 실패 - notificationId: {}, postId: {}, error: {}",
-                                    notification.getId(), notification.getPost().getId(), e.getMessage());
-                        }
-                    } else {
-                        log.warn("Post가 null - notificationId: {}, type: {}",
-                                notification.getId(), notification.getType());
-                    }
+            // 1순위: Gifticon을 통해 시도 (GIFTICON_EXPIRE_SOON 타입이거나 gifticon이 있는 경우)
+            if (notification.getGifticon() != null) {
+                try {
+                    menu = notification.getGifticon().getMenu();
+                    log.debug("Gifticon을 통해 메뉴 정보 조회 성공 - notificationId: {}", notification.getId());
+                } catch (Exception e) {
+                    log.warn("Gifticon을 통한 메뉴 정보 조회 실패 - notificationId: {}, gifticonId: {}, error: {}",
+                            notification.getId(), notification.getGifticon().getId(), e.getMessage());
                 }
-                case GIFTICON_EXPIRE_SOON -> {
-                    // 기프티콘 만료 알림: Gifticon을 통해 메뉴 정보 가져오기
-                    if (notification.getGifticon() != null) {
-                        try {
-                            menu = notification.getGifticon().getMenu();
-                        } catch (Exception e) {
-                            log.error("Gifticon을 통한 메뉴 정보 조회 실패 - notificationId: {}, gifticonId: {}, error: {}",
-                                    notification.getId(), notification.getGifticon().getId(), e.getMessage());
-                        }
+            }
+
+            // 2순위: Post를 통해 시도 (Gifticon이 null이거나 실패한 경우)
+            if (menu == null && notification.getPost() != null) {
+                try {
+                    Gifticon gifticon = notification.getPost().getGifticon();
+                    if (gifticon != null) {
+                        menu = gifticon.getMenu();
+                        log.debug("Post를 통해 메뉴 정보 조회 성공 - notificationId: {}", notification.getId());
                     } else {
-                        log.warn("Gifticon이 null - notificationId: {}, type: {}",
-                                notification.getId(), notification.getType());
+                        log.warn("Post의 Gifticon이 null - notificationId: {}, postId: {}",
+                                notification.getId(), notification.getPost().getId());
                     }
+                } catch (Exception e) {
+                    log.warn("Post를 통한 메뉴 정보 조회 실패 - notificationId: {}, postId: {}, error: {}",
+                            notification.getId(), notification.getPost().getId(), e.getMessage());
+                }
+            }
+
+            // 3순위: Fork를 통해 시도 (Post도 실패한 경우)
+            if (menu == null && notification.getFork() != null) {
+                try {
+                    Fork fork = notification.getFork();
+                    if (fork.getPost() != null && fork.getPost().getGifticon() != null) {
+                        menu = fork.getPost().getGifticon().getMenu();
+                        log.debug("Fork를 통해 메뉴 정보 조회 성공 - notificationId: {}", notification.getId());
+                    }
+                } catch (Exception e) {
+                    log.warn("Fork를 통한 메뉴 정보 조회 실패 - notificationId: {}, forkId: {}, error: {}",
+                            notification.getId(), notification.getFork().getId(), e.getMessage());
                 }
             }
 
@@ -178,15 +184,14 @@ public class NotificationServiceImpl implements NotificationService {
                 S3Image menuImage = menu.getS3Image();
                 if (menuImage != null) {
                     String imageUrl = s3Service.getPresignedUrl(menuImage.getBucket(), menuImage.getS3Key());
-                    log.debug("메뉴 이미지 URL 생성 성공 - notificationId: {}, imageUrl: {}",
-                            notification.getId(), imageUrl);
+                    log.debug("메뉴 이미지 URL 생성 성공 - notificationId: {}", notification.getId());
                     return imageUrl;
                 } else {
                     log.warn("Menu의 S3Image가 null - notificationId: {}, menuId: {}",
                             notification.getId(), menu.getId());
                 }
             } else {
-                log.warn("Menu가 null - notificationId: {}, type: {}",
+                log.warn("모든 방법으로 Menu 조회 실패 - notificationId: {}, type: {}",
                         notification.getId(), notification.getType());
             }
 
