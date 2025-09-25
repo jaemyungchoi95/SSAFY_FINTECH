@@ -8,6 +8,8 @@ deploy-backend:
   script:
     - echo "=== GiftHub Backend Deploy Start ==="
     - cd /home/ubuntu/S13P21A107/backend
+    - git reset --hard
+    - git pull origin backend
     - docker-compose down
     - docker-compose up -d --build
     - echo "=== GiftHub Backend Deploy Done ==="
