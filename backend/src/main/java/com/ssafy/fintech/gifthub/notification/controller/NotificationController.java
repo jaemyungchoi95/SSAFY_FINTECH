@@ -32,6 +32,7 @@ public class NotificationController {
         return ResponseEntity.ok(ApiResponse.ok(notifications));
     }
 
+
     // 안읽은 알림 개수 조회
     @GetMapping("/unread-count")
     public ResponseEntity<ApiResponse<UnreadCountResponseDto>> getUnreadCount(@UserId Long userId) {

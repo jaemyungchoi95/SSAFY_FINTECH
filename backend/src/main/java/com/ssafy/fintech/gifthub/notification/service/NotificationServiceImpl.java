@@ -132,17 +132,44 @@ public class NotificationServiceImpl implements NotificationService {
         try {
             Menu menu = null;
 
+            log.debug("메뉴 이미지 URL 생성 시작 - notificationId: {}, type: {}, postId: {}, gifticonId: {}",
+                    notification.getId(), notification.getType(),
+                    notification.getPost() != null ? notification.getPost().getId() : null,
+                    notification.getGifticon() != null ? notification.getGifticon().getId() : null);
+
             switch (notification.getType()) {
                 case FORK_CREATED, FORK_ACCEPTED, FORK_REJECTED, ORDER_COMPLETED -> {
                     // 찔러보기 및 거래 완료 관련 알림: Post를 통해 메뉴 정보 가져오기
                     if (notification.getPost() != null) {
-                        menu = notification.getPost().getGifticon().getMenu();
+                        try {
+                            Gifticon gifticon = notification.getPost().getGifticon();
+                            if (gifticon != null) {
+                                menu = gifticon.getMenu();
+                            } else {
+                                log.warn("Post의 Gifticon이 null - notificationId: {}, postId: {}",
+                                        notification.getId(), notification.getPost().getId());
+                            }
+                        } catch (Exception e) {
+                            log.error("Post를 통한 메뉴 정보 조회 실패 - notificationId: {}, postId: {}, error: {}",
+                                    notification.getId(), notification.getPost().getId(), e.getMessage());
+                        }
+                    } else {
+                        log.warn("Post가 null - notificationId: {}, type: {}",
+                                notification.getId(), notification.getType());
                     }
                 }
                 case GIFTICON_EXPIRE_SOON -> {
                     // 기프티콘 만료 알림: Gifticon을 통해 메뉴 정보 가져오기
                     if (notification.getGifticon() != null) {
-                        menu = notification.getGifticon().getMenu();
+                        try {
+                            menu = notification.getGifticon().getMenu();
+                        } catch (Exception e) {
+                            log.error("Gifticon을 통한 메뉴 정보 조회 실패 - notificationId: {}, gifticonId: {}, error: {}",
+                                    notification.getId(), notification.getGifticon().getId(), e.getMessage());
+                        }
+                    } else {
+                        log.warn("Gifticon이 null - notificationId: {}, type: {}",
+                                notification.getId(), notification.getType());
                     }
                 }
             }
@@ -150,14 +177,23 @@ public class NotificationServiceImpl implements NotificationService {
             if (menu != null) {
                 S3Image menuImage = menu.getS3Image();
                 if (menuImage != null) {
-                    return s3Service.getPresignedUrl(menuImage.getBucket(), menuImage.getS3Key());
+                    String imageUrl = s3Service.getPresignedUrl(menuImage.getBucket(), menuImage.getS3Key());
+                    log.debug("메뉴 이미지 URL 생성 성공 - notificationId: {}, imageUrl: {}",
+                            notification.getId(), imageUrl);
+                    return imageUrl;
+                } else {
+                    log.warn("Menu의 S3Image가 null - notificationId: {}, menuId: {}",
+                            notification.getId(), menu.getId());
                 }
+            } else {
+                log.warn("Menu가 null - notificationId: {}, type: {}",
+                        notification.getId(), notification.getType());
             }
 
             return null;
         } catch (Exception e) {
             log.error("메뉴 이미지 URL 생성 실패 - notificationId: {}, error: {}",
-                    notification.getId(), e.getMessage());
+                    notification.getId(), e.getMessage(), e);
             return null;
         }
     }
