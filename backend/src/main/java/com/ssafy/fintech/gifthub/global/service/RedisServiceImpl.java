@@ -29,6 +29,7 @@ public class RedisServiceImpl implements RedisService {
 
     @Override
     public void addPriceInfo(String brand, String menu, int additionalPrice) {
+        log.info("Redis 추가 가격 정보 brand = {}, menu = {}, additionalPrice = {}", brand, menu, additionalPrice);
         LocalDate today = LocalDate.now();
         PriceInfo priceInfo = Optional
                 .ofNullable(getPriceInfo(brand, menu, today))
@@ -41,6 +42,6 @@ public class RedisServiceImpl implements RedisService {
         ValueOperations<String, Object> valueOperations = redisTemplate.opsForValue();
         String key = "price:" + brand + ":" + menu + ":" + date.format(DateTimeFormatter.ISO_LOCAL_DATE);
         valueOperations.set(key, priceInfo);
-        log.info("Redis 거래 정보 저장 key = {}, priceInfo = {}", key, priceInfo);
+        log.info("Redis 거래 정보 저장 완료 key = {}, priceInfo = {}", key, priceInfo);
     }
 }
