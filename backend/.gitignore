@@ -53,3 +53,7 @@ README.md
 .gitignore
 .env
 .env.docker
+day1.md
+day2.md
+day3.md
+src/main/resources/application-dev.yml
