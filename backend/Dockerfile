@@ -1,5 +1,5 @@
 # Build stage
-FROM eclipse-temurin:21-jdk-slim AS builder
+FROM openjdk:21-jdk-slim AS builder
 
 WORKDIR /app
 
@@ -19,9 +19,6 @@ COPY src src
 
 # 빌드 실행
 RUN ./gradlew bootJar --no-daemon
-
-# Runtime stage
-FROM openjdk:21-jdk-slim
 
 WORKDIR /app
 
