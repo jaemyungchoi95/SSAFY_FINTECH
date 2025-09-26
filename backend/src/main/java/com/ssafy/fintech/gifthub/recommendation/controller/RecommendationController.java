@@ -35,12 +35,13 @@ public class RecommendationController {
             @Parameter(hidden = true) @UserId(required = false) Long userId,
             @Parameter(description = "위치 정보 (선택사항)") @RequestParam(required = false) String location,
             @Parameter(description = "날씨 정보 (선택사항)") @RequestParam(required = false) String weather,
+            @Parameter(description = "브랜드 ID (선택사항)") @RequestParam(name = "brandId", required = false) Long brandId,
             @Parameter(description = "성별 (선택사항)") @RequestParam(required = false) String gender,
             @Parameter(description = "페이징을 위한 커서 토큰") @RequestParam(name = "cursor", required = false) String cursor,
             @Parameter(description = "조회할 추천 개수 (기본값: 10)") @RequestParam(name = "limit", defaultValue = "10") int limit
     ) {
-        log.info("Recommendation request - userId: {}, location: {}, weather: {}, gender: {}, cursor: {}, limit: {}",
-                userId, location, weather, gender, cursor, limit);
+        log.info("Recommendation request - userId: {}, location: {}, weather: {}, brandId: {}, gender: {}, cursor: {}, limit: {}",
+                userId, location, weather, brandId, gender, cursor, limit);
 
         // 현재 시간을 자동으로 설정
         int currentHour = java.time.LocalDateTime.now().getHour();
@@ -50,6 +51,7 @@ public class RecommendationController {
                 .location(location)
                 .hour(currentHour)
                 .weather(weather)
+                .brandId(brandId)
                 .gender(gender)
                 .limit(limit)
                 .build();
