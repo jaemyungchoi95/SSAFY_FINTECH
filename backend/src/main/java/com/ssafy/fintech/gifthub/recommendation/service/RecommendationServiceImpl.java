@@ -48,25 +48,18 @@ public class RecommendationServiceImpl implements RecommendationService {
         log.info("Generating contextual recommendations for: {}, cursor: {}, limit: {}",
                 userInfo, cursor, limit);
 
-        Pageable pageable = PageRequest.of(0, limit);
+        // 추천 점수 기반 페이지네이션을 위해 충분한 데이터를 가져옴
+        int fetchLimit = Math.max(limit * 5, 100); // 더 많은 데이터를 가져와서 정확한 페이지네이션 구현
+        Pageable pageable = PageRequest.of(0, fetchLimit);
+
+        boolean filterByBrand = request.getBrandId() != null;
         Slice<Post> postSlice;
 
-        // 커서 기반 페이지네이션 처리
-        CursorTokenUtil.Payload payload = CursorTokenUtil.decodeOrNull(cursor);
-        if (payload == null) {
-            // 첫 페이지
-            postSlice = postRepository.findByIsActiveTrueOrderByRecommendationScore(pageable);
+        // 첫 페이지는 단순히 데이터를 가져옴 (커서 무시)
+        if (filterByBrand) {
+            postSlice = postRepository.findByBrandIdAndIsActiveTrueOrderByRecommendationScore(request.getBrandId(), pageable);
         } else {
-            // 후속 페이지 - RECOMMENDATION 모드만 지원
-            if (payload.modeEnum() != CursorTokenUtil.SortMode.RECOMMENDATION) {
-                throw new IllegalArgumentException("Unsupported cursor mode for recommendations: " + payload.mode());
-            }
-            double score = payload.k1AsDouble();
-            Long id = payload.k2();
-
-            // createdAt는 ID로부터 추정하거나 별도 조회 필요 - 여기서는 현재 시간 사용
-            postSlice = postRepository.findByIsActiveTrueWithCursorRecommendation(
-                    score, java.time.LocalDateTime.now(), id, pageable);
+            postSlice = postRepository.findByIsActiveTrueOrderByRecommendationScore(pageable);
         }
 
         log.info("Found {} active posts for recommendation", postSlice.getNumberOfElements());
@@ -76,18 +69,41 @@ public class RecommendationServiceImpl implements RecommendationService {
         Map<String, Double> weatherWeights = contextAnalysisService.getWeatherBasedWeights(request.getWeather());
         Map<String, Double> genderWeights = contextAnalysisService.getGenderBasedWeights(request.getGender());
 
-        List<MenuRecommendationDto> recommendations = postSlice.getContent().stream()
+        // 모든 데이터에 추천 점수 계산 및 정렬
+        List<MenuRecommendationDto> allRecommendations = postSlice.getContent().stream()
                 .map(post -> calculatePostScore(post, timeWeights, weatherWeights, genderWeights))
+                .sorted((a, b) -> Double.compare(b.getScore(), a.getScore())) // 높은 점수부터 정렬
+                .toList();
+
+        // 커서 기반으로 시작 위치 결정
+        int startIndex = 0;
+        CursorTokenUtil.Payload payload = CursorTokenUtil.decodeOrNull(cursor);
+        if (payload != null) {
+            double cursorScore = payload.k1AsDouble();
+            Long cursorId = payload.k2();
+
+            // 커서에 해당하는 아이템 다음부터 시작
+            for (int i = 0; i < allRecommendations.size(); i++) {
+                MenuRecommendationDto item = allRecommendations.get(i);
+                if (item.getScore() < cursorScore ||
+                    (Math.abs(item.getScore() - cursorScore) < 0.0001 && item.getPostId().compareTo(cursorId) > 0)) {
+                    startIndex = i;
+                    break;
+                }
+            }
+        }
+
+        // 요청된 limit만큼 잘라내기
+        List<MenuRecommendationDto> recommendations = allRecommendations.stream()
+                .skip(startIndex)
+                .limit(limit)
                 .collect(Collectors.toList());
 
         // 다음 페이지 커서 생성
         String nextCursor = null;
-        if (postSlice.hasNext() && !recommendations.isEmpty()) {
-            MenuRecommendationDto lastItem = recommendations.get(recommendations.size() - 1);
-            nextCursor = CursorTokenUtil.encodeRecommendation(
-                    lastItem.getScore(),
-                    lastItem.getPostId()
-            );
+        if (startIndex + limit < allRecommendations.size() && !recommendations.isEmpty()) {
+            MenuRecommendationDto lastItem = recommendations.getLast();
+            nextCursor = CursorTokenUtil.encodeRecommendation(lastItem.getScore(), lastItem.getPostId());
         }
 
         return SliceResponseDto.of(nextCursor, recommendations);
@@ -192,5 +208,4 @@ public class RecommendationServiceImpl implements RecommendationService {
 
         return tradeScore;
     }
-
 }
