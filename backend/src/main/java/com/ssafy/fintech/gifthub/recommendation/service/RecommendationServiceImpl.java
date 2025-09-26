@@ -82,11 +82,17 @@ public class RecommendationServiceImpl implements RecommendationService {
             double cursorScore = payload.k1AsDouble();
             Long cursorId = payload.k2();
 
-            // 커서에 해당하는 아이템 다음부터 시작
+            // 커서에 해당하는 아이템을 찾은 후, 그 다음부터 시작
             for (int i = 0; i < allRecommendations.size(); i++) {
                 MenuRecommendationDto item = allRecommendations.get(i);
-                if (item.getScore() < cursorScore ||
-                    (Math.abs(item.getScore() - cursorScore) < 0.0001 && item.getPostId().compareTo(cursorId) > 0)) {
+                // 커서와 정확히 일치하는 아이템을 찾으면 그 다음부터 시작
+                if (Math.abs(item.getScore() - cursorScore) < 0.0001 &&
+                    item.getPostId().equals(cursorId)) {
+                    startIndex = i + 1;
+                    break;
+                }
+                // 점수가 더 낮아지면 (내림차순이므로) 해당 지점부터 시작
+                else if (item.getScore() < cursorScore) {
                     startIndex = i;
                     break;
                 }
