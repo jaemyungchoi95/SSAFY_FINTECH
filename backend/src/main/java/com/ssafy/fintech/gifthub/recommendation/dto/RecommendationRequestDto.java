@@ -12,6 +12,7 @@ public class RecommendationRequestDto {
     private String location;
     private Integer hour;
     private String weather;
+    private Long brandId;
     private String gender;
     @Builder.Default
     private Integer limit = 20;
