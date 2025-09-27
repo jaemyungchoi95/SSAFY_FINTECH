@@ -52,8 +52,9 @@ public interface GifticonRepository extends JpaRepository<Gifticon, Long> {
             "JOIN g.s3Image i " +
             "JOIN g.menu m " +
             "JOIN m.brand b " +
-            "WHERE p.seller.id = :userId AND g.status = com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus.FOR_SALE " +
-            "AND p.isActive = 0" +
+            "WHERE p.seller.id = :userId " +
+            "AND g.status = com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus.FOR_SALE " +
+            "AND p.isActive = false " +
             "AND (:cursorCreatedAt IS NULL OR p.createdAt < :cursorCreatedAt OR (p.createdAt = :cursorCreatedAt AND p.id < :cursorId)) " +
             "ORDER BY p.createdAt DESC, p.id DESC")
     List<GifticonQueryResultDto> findForSaleByUserIdOrderByCreatedAtDesc(
