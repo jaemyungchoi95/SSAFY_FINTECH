@@ -20,10 +20,10 @@ public interface GifticonRepository extends JpaRepository<Gifticon, Long> {
 
     @Query("SELECT new com.ssafy.fintech.gifthub.gifticon.dto.GifticonQueryResultDto(g.id, i.bucket, i.s3Key, b.name, m.name, g.expiresAt) " +
             "FROM Gifticon g " +
-            "JOIN g.s3Image i " +
+            "JOIN g.menu.s3Image i " +
             "JOIN g.menu m " +
             "JOIN m.brand b " +
-            "WHERE g.user.id = :userId AND g.status = AVAILABLE AND b.name = :brandName " +
+            "WHERE g.user.id = :userId AND g.status = com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus.AVAILABLE AND b.name = :brandName " +
             "ORDER BY g.expiresAt ASC, g.id ASC")
     List<GifticonQueryResultDto> findByUserIdAndBrandName(
             @Param("userId") Long userId,
