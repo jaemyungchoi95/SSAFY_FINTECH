@@ -8,6 +8,10 @@ import com.ssafy.fintech.gifthub.global.common.SliceResponseDto;
 import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.global.util.BankingSystemUtil;
+import com.ssafy.fintech.gifthub.notification.event.ForkAcceptedEvent;
+import com.ssafy.fintech.gifthub.notification.event.ForkCreatedEvent;
+import com.ssafy.fintech.gifthub.notification.event.ForkRejectedEvent;
+import com.ssafy.fintech.gifthub.notification.event.OrderCompletedEvent;
 import com.ssafy.fintech.gifthub.payments.dto.request.OfferPurchaseRequestDto;
 import com.ssafy.fintech.gifthub.payments.dto.response.MyOfferResponseDto;
 import com.ssafy.fintech.gifthub.payments.dto.response.OfferPurchaseResponseDto;
@@ -16,11 +20,12 @@ import com.ssafy.fintech.gifthub.payments.entity.Payment;
 import com.ssafy.fintech.gifthub.payments.repository.PaymentRepository;
 import com.ssafy.fintech.gifthub.post.entity.Post;
 import com.ssafy.fintech.gifthub.post.repository.PostRepository;
+import com.ssafy.fintech.gifthub.s3.service.S3Service;
 import com.ssafy.fintech.gifthub.user.entity.User;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
-import com.ssafy.fintech.gifthub.s3.service.S3Service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -40,7 +45,9 @@ public class ForkServiceImpl implements ForkService {
     private final PostRepository postRepository;
     private final UserRepository userRepository;
     private final BankingSystemUtil bankingSystemUtil;
+    private final ApplicationEventPublisher eventPublisher; //  이벤트 발행을 위한 의존성 추가
     private final S3Service s3Service;
+    private final com.ssafy.fintech.gifthub.global.service.RedisService redisService;
 
     @Transactional
     @Override
@@ -94,6 +101,14 @@ public class ForkServiceImpl implements ForkService {
 
         log.info("가격제안 생성 및 선결제 완료 - forkId: {}, 차감금액: {}, 에스크로 잔액: {}",
                 fork.getId(), request.offerPrice(), post.getEscrowBalance());
+
+        //  찔러보기 생성 이벤트 발행 (판매자에게 알림)
+        eventPublisher.publishEvent(new ForkCreatedEvent(
+                fork.getId(),
+                postId,
+                buyerUserId,
+                seller.getId()
+        ));
 
         return OfferPurchaseResponseDto.of(fork);
     }
@@ -168,6 +183,31 @@ public class ForkServiceImpl implements ForkService {
 
             postRepository.save(fork.getPost());
 
+            // Redis에 거래가 추가
+            log.info("redisService.addPriceInfo");
+            redisService.addPriceInfo(
+                fork.getPost().getGifticon().getMenu().getBrand().getName(),
+                fork.getPost().getGifticon().getMenu().getName(),
+                fork.getOfferedPrice()
+            );
+
+            //  찔러보기 수락 이벤트 발행 (구매자에게 알림)
+            eventPublisher.publishEvent(new ForkAcceptedEvent(
+                    fork.getId(),
+                    fork.getPost().getId(),
+                    fork.getBuyer().getId(),
+                    sellerUserId
+            ));
+
+            //  거래 완료 이벤트 발행 (판매자, 구매자 모두에게 알림)
+            eventPublisher.publishEvent(new OrderCompletedEvent(
+                    payment.getId(),
+                    fork.getPost().getId(),
+                    fork.getBuyer().getId(),
+                    sellerUserId,
+                    fork.getId()
+            ));
+
             log.info("제안 수락 성공 - forkId: {}, 에스크로 잔액: {}",
                     forkId, fork.getPost().getEscrowBalance());
             return PaymentActionResponseDto.approved();
@@ -209,6 +249,14 @@ public class ForkServiceImpl implements ForkService {
 
         // Fork 상태를 REJECTED로 변경
         fork.reject();
+
+        //  찔러보기 거절 이벤트 발행 (구매자에게 알림)
+        eventPublisher.publishEvent(new ForkRejectedEvent(
+                fork.getId(),
+                fork.getPost().getId(),
+                fork.getBuyer().getId(),
+                sellerUserId
+        ));
 
         log.info("제안 거절 및 환불 완료 - forkId: {}, 환불금액: {}, 에스크로 잔액: {}",
                 forkId, fork.getOfferedPrice(), fork.getPost().getEscrowBalance());
@@ -269,8 +317,8 @@ public class ForkServiceImpl implements ForkService {
                 if (refundResult) {
                     // 에스크로에서 차감
                     post.deductOfferedPrice(pendingFork.getOfferedPrice());
-                    // 상태를 REJECTED로 변경
-                    pendingFork.reject();
+                    // 상태를 CANCELLED로 변경
+                    pendingFork.cancel();
                     log.info("자동 환불 완료 - forkId: {}, 환불금액: {}", pendingFork.getId(), pendingFork.getOfferedPrice());
                 } else {
                     log.error("자동 환불 실패 - forkId: {}, 환불금액: {}", pendingFork.getId(), pendingFork.getOfferedPrice());

@@ -26,7 +26,7 @@ public class Post {
     @Column(nullable = false)
     private int price;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "BIT(1)")
     private boolean isActive;
 
     @CreatedDate

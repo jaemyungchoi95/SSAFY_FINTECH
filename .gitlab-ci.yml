@@ -1,0 +1,18 @@
+stages:
+  - deploy
+
+deploy-backend:
+  stage: deploy
+  tags:
+    - gifthub
+  script:
+    - echo "=== GiftHub Backend Deploy Start ==="
+    - cd backend
+    - cp /home/gitlab-runner/gifthub-backend/.env .
+    - cp /home/gitlab-runner/gifthub-backend/.env.docker .
+    - docker-compose down
+    - docker-compose up -d --build
+    - echo "=== GiftHub Backend Deploy Done ==="
+  only:
+    - backend
+
