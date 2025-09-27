@@ -7,6 +7,7 @@ import com.ssafy.fintech.gifthub.post.entity.Post;
 import com.ssafy.fintech.gifthub.post.repository.PostRepository;
 import com.ssafy.fintech.gifthub.recommendation.dto.MenuRecommendationDto;
 import com.ssafy.fintech.gifthub.recommendation.dto.RecommendationRequestDto;
+import com.ssafy.fintech.gifthub.s3.service.S3Service;
 import com.ssafy.fintech.gifthub.user.entity.User;
 import com.ssafy.fintech.gifthub.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class RecommendationServiceImpl implements RecommendationService {
     private final PostRepository postRepository;
     private final ContextAnalysisService contextAnalysisService;
     private final UserRepository userRepository;
+    private final S3Service s3Service;
 
     @Override
     public SliceResponseDto<MenuRecommendationDto> getContextualRecommendations(
@@ -160,7 +162,7 @@ public class RecommendationServiceImpl implements RecommendationService {
         int discountRate = (int) (((double) (originalPrice - actualPrice) / originalPrice) * 100);
 
         String imageUrl = menu.getS3Image() != null ?
-                "https://" + menu.getS3Image().getBucket() + ".s3.amazonaws.com/" + menu.getS3Image().getS3Key() : null;
+                s3Service.getPresignedUrl(menu.getS3Image().getBucket(), menu.getS3Image().getS3Key()) : null;
 
         return MenuRecommendationDto.builder()
                 .menuId(menu.getId())
