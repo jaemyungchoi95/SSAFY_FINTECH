@@ -43,9 +43,11 @@ public class Menu {
     @JoinColumn(name = "brand_id")
     private Brand brand;
 
+    @Builder.Default
     @OneToMany(mappedBy = "menu", cascade = CascadeType.ALL)
     private List<Gifticon> gifticons = new ArrayList<>();
 
+    @Builder.Default
     @OneToMany(mappedBy = "menu", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MenuAveragePrice> menuAveragePrices = new ArrayList<>();
 }

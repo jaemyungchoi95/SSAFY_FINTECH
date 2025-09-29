@@ -1,4 +1,6 @@
 spring:
+  webflux:
+    timeout-in-millis: 120000
   config:
     import: optional:file:.env[.properties]
   application:
@@ -14,7 +16,7 @@ spring:
 
   jpa:
     hibernate:
-    #      ddl-auto: create
+      #      ddl-auto: create
       ddl-auto: update
     show-sql: true
     properties:
@@ -32,7 +34,8 @@ spring:
             client-id: ${SSAFY_CLIENT_ID}
             client-secret: ${SSAFY_CLIENT_SECRET}
             authorization-grant-type: authorization_code
-            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            #            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            redirect-uri: "https://gift-hub.store/login/oauth2/code/ssafy"
             scope: email, name
             provider: ssafy
         provider:
@@ -83,3 +86,24 @@ cloud:
       auto: false
     stack:
       auto: false
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+
+firebase:
+  key:
+    b64: ${FIREBASE_KEY_B64}
+
+weather:
+  api:
+    key: ${WEATHER_API_KEY}
+    url: https://api.openweathermap.org/data/2.5
+  default:
+    location: Seoul

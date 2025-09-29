@@ -1,7 +1,7 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import QuickGiftModal from '@/components/main/QuickGiftModal';
 import { parseKRWFromTitle } from '@/utils/money';
-import MyGifticonItemHorizontal from './MyGifticonItemHorizontal';
+import MyGifticonItem from '../common/MyGifticonItem';
 
 export type Gifticon = {
   gifticon_id: number;
@@ -55,37 +55,37 @@ const GifticonHorizontalList: React.FC<Props> = ({
   //   return () => ro.disconnect();
   // }, [minItemHeight, maxItemHeight]);
 
-    const compute = () => {
-      const el = wrapRef.current;
-      if (!el) return;
+  const compute = () => {
+    const el = wrapRef.current;
+    if (!el) return;
 
-      // 부모 컨테이너 실제 높이 측정 (없으면 0)
-      const h = el.clientHeight || el.getBoundingClientRect().height || 0;
+    // 부모 컨테이너 실제 높이 측정 (없으면 0)
+    const h = el.clientHeight || el.getBoundingClientRect().height || 0;
 
-      // 컨테이너 높이가 0이면(초기) 일단 최소값으로
-      const usable = h > 0 ? h - 16 : minItemHeight;
-      const clamped = Math.max(minItemHeight, Math.min(usable, maxItemHeight));
-      setItemHeight(clamped);
+    // 컨테이너 높이가 0이면(초기) 일단 최소값으로
+    const usable = h > 0 ? h - 16 : minItemHeight;
+    const clamped = Math.max(minItemHeight, Math.min(usable, maxItemHeight));
+    setItemHeight(clamped);
+  };
+
+  useLayoutEffect(() => {
+    compute(); // 첫 계산
+
+    const el = wrapRef.current;
+    if (!el) return;
+
+    const ro = new ResizeObserver(() => compute());
+    ro.observe(el);
+
+    // 뷰포트 리사이즈도 반영(상위 레이아웃 변동 케이스 커버)
+    const onWin = () => compute();
+    window.addEventListener('resize', onWin);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', onWin);
     };
-  
-    useLayoutEffect(() => {
-      compute(); // 첫 계산
-
-      const el = wrapRef.current;
-      if (!el) return;
-
-      const ro = new ResizeObserver(() => compute());
-      ro.observe(el);
-
-      // 뷰포트 리사이즈도 반영(상위 레이아웃 변동 케이스 커버)
-      const onWin = () => compute();
-      window.addEventListener('resize', onWin);
-
-      return () => {
-        ro.disconnect();
-        window.removeEventListener('resize', onWin);
-      };
-    }, [minItemHeight, maxItemHeight]);
+  }, [minItemHeight, maxItemHeight]);
 
   const handleClick = (g: Gifticon) => {
     setTarget(g);
@@ -102,16 +102,15 @@ const GifticonHorizontalList: React.FC<Props> = ({
       <div className="flex gap-5 px-1 py-2 snap-x snap-mandatory">
         {items.map((g) => (
           <div key={g.gifticon_id} className="snap-start shrink-0 w-[180px]">
-            <MyGifticonItemHorizontal
-                gifticon_id={g.gifticon_id}
-                image_url={g.image_url}
-                brand={g.brand}
-                title={g.title}
-                expires_at={g.expires_at}
-                onClick={() => handleClick(g)}
-                actionType="use"
-                height={itemHeight}
-                imageAreaRatio={imageAreaRatio}
+            <MyGifticonItem
+              gifticon_id={g.gifticon_id}
+              image_url={g.image_url}
+              brand={g.brand}
+              title={g.title}
+              expires_at={g.expires_at}
+              onClick={() => handleClick(g)}
+              actionType="use"
+              height={itemHeight || undefined}
             />
           </div>
         ))}

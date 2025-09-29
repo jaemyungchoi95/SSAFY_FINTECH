@@ -31,7 +31,7 @@ const PlaceBottomSheet: React.FC<Props> = ({
   const [startY, setStartY] = useState(0);
   const [deltaY, setDeltaY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
-  
+
   useEffect(() => {
     if (!open || !dismissible) return;
     const onKey = (e: KeyboardEvent) => {
@@ -77,8 +77,8 @@ const PlaceBottomSheet: React.FC<Props> = ({
       <div
         className="bg-white rounded-t-3xl px-5 pt-3 pb-6 shadow-2xl"
         style={{
-          height: '60vh',
-          maxHeight: '64vh',
+          height: '70vh',
+          maxHeight: '76vh',
           touchAction: 'none',
         }}
         onTouchStart={handleTouchStart}

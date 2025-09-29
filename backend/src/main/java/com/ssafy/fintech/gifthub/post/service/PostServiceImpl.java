@@ -1,15 +1,18 @@
 package com.ssafy.fintech.gifthub.post.service;
 
+import com.ssafy.fintech.gifthub.forks.entity.ForkStatus;
+import com.ssafy.fintech.gifthub.forks.repository.ForkRepository;
 import com.ssafy.fintech.gifthub.gifticon.entity.Gifticon;
 import com.ssafy.fintech.gifthub.gifticon.entity.GifticonStatus;
 import com.ssafy.fintech.gifthub.gifticon.repository.GifticonRepository;
 import com.ssafy.fintech.gifthub.global.common.CursorTokenUtil;
+import com.ssafy.fintech.gifthub.global.common.SliceResponseDto;
 import com.ssafy.fintech.gifthub.global.exception.CustomException;
 import com.ssafy.fintech.gifthub.global.exception.ErrorCode;
 import com.ssafy.fintech.gifthub.post.dto.request.CreatePostRequestDto;
 import com.ssafy.fintech.gifthub.post.dto.request.UpdatePostRequestDto;
 import com.ssafy.fintech.gifthub.post.dto.response.PostDetailResponseDto;
-import com.ssafy.fintech.gifthub.global.common.SliceResponseDto;
+import com.ssafy.fintech.gifthub.post.dto.response.SimpleOfferResponseDto;
 import com.ssafy.fintech.gifthub.post.dto.response.SimplePostResponseDto;
 import com.ssafy.fintech.gifthub.post.entity.Post;
 import com.ssafy.fintech.gifthub.post.repository.PostRepository;
@@ -39,7 +42,7 @@ public class PostServiceImpl implements PostService {
     private final UserRepository userRepository;
     private final GifticonRepository gifticonRepository;
     private final S3Service s3Service;
-    // todo Offer 도메인 개발되고 주석풀기 private final OfferRepository offerRepository;
+    private final ForkRepository forkRepository;
 
     @Transactional
     @Override
@@ -112,6 +115,7 @@ public class PostServiceImpl implements PostService {
                             payload.k1AsDateTime(), payload.k2(), pageable);
                 }
             }
+            case RECOMMENDATION -> throw new IllegalArgumentException("RECOMMENDATION sort mode is not supported for general post queries. Use recommendation service instead.");
             default -> throw new IllegalArgumentException("Unsupported sort mode for all posts: " + sortMode);
         };
     }
@@ -121,6 +125,7 @@ public class PostServiceImpl implements PostService {
             case LATEST -> fetchPostsByUserLatest(userId, payload, pageable);
             case PRICE_ASC -> fetchPostsByUserPrice(userId, payload, pageable);
             case EXPIRY_ASC -> fetchPostsByUserExpiry(userId, payload, pageable);
+            case RECOMMENDATION -> throw new IllegalArgumentException("RECOMMENDATION sort mode is not supported for user post queries. Use recommendation service instead.");
         };
     }
 
@@ -166,6 +171,7 @@ public class PostServiceImpl implements PostService {
             case LATEST -> fetchPostsByBrandLatest(brandId, payload, pageable);
             case PRICE_ASC -> fetchPostsByBrandPrice(brandId, payload, pageable);
             case EXPIRY_ASC -> fetchPostsByBrandExpiry(brandId, payload, pageable);
+            case RECOMMENDATION -> throw new IllegalArgumentException("RECOMMENDATION sort mode is not supported for brand post queries. Use recommendation service instead.");
         };
     }
 
@@ -207,18 +213,17 @@ public class PostServiceImpl implements PostService {
         // todo: 상세페이지 조회 중인 사람 추적 기능 구현
         int peopleCount = peopleCount();
 
-        S3Image s3Image = post.getGifticon().getS3Image();
+        S3Image s3Image = post.getGifticon().getMenu().getS3Image();
         String menuImageUrl = s3Service.getPresignedUrl(s3Image.getBucket(), s3Image.getS3Key());
 
         // 만약 토큰이 존재하고, 판매자와 거래글 작성자가 일치할 경우 offer[]의 값을 넣어줌.
         if (userId != null && userId.equals(post.getSeller().getId())) {
-            // todo Offer 도메인 개발되고 주석풀기
-//            List<SimpleOfferResponseDto> offers = offerRepository
-//                    .findByPostIdAndStatus(postId, OfferStatus.PENDING)
-//                    .stream()
-//                    .map(SimpleOfferResponseDto::from)
-//                    .toList();
-//            return PostDetailResponseDto.of(post, peopleCount, menuImageUrl, offers);
+            List<SimpleOfferResponseDto> offers = forkRepository
+                    .findByPostAndStatus(post, ForkStatus.PENDING)
+                    .stream()
+                    .map(SimpleOfferResponseDto::from)
+                    .toList();
+            return PostDetailResponseDto.of(post, peopleCount, menuImageUrl, offers);
         }
 
         return PostDetailResponseDto.of(post, peopleCount, menuImageUrl);
@@ -255,7 +260,7 @@ public class PostServiceImpl implements PostService {
     private List<SimplePostResponseDto> convertToSimplePostDtos(Slice<Post> slice) {
         return slice.getContent().stream()
                 .map(post -> {
-                    S3Image s3Image = post.getGifticon().getS3Image();
+                    S3Image s3Image = post.getGifticon().getMenu().getS3Image();
                     String menuImageUrl = s3Service.getPresignedUrl(s3Image.getBucket(), s3Image.getS3Key());
                     return SimplePostResponseDto.of(post, menuImageUrl);
                 })
@@ -275,9 +280,9 @@ public class PostServiceImpl implements PostService {
             case EXPIRY_ASC -> CursorTokenUtil.encodeExpiry(
                     lastPost.getGifticon().getExpiresAt(),
                     lastPost.getId());
+            case RECOMMENDATION -> throw new IllegalArgumentException("RECOMMENDATION sort mode cursor generation should be handled by recommendation service.");
         };
     }
-
 
     @Transactional
     @Override
@@ -292,5 +297,26 @@ public class PostServiceImpl implements PostService {
         post.getGifticon().cancelSale();
 
         postRepository.delete(post);
+    }
+
+    @Override
+    public SliceResponseDto<SimplePostResponseDto> searchPosts(String query, String cursor, int limit) {
+        Pageable pageable = PageRequest.of(0, limit);
+        CursorTokenUtil.Payload payload = CursorTokenUtil.decodeOrNull(cursor);
+
+        Slice<Post> slice = fetchPostsByKeywordExpiry(query, payload, pageable);
+        List<SimplePostResponseDto> items = convertToSimplePostDtos(slice);
+        String nextCursor = generateNextCursor(slice, CursorTokenUtil.SortMode.EXPIRY_ASC);
+
+        return SliceResponseDto.of(nextCursor, items);
+    }
+
+    private Slice<Post> fetchPostsByKeywordExpiry(String query, CursorTokenUtil.Payload payload, Pageable pageable) {
+        if (payload == null) {
+            return postRepository.findByKeywordAndIsActiveTrueOrderByExpiresAtAsc(query, pageable);
+        }
+        LocalDate expiresAt = payload.k1AsDate();
+        return postRepository.findByKeywordWithCursorExpiry(
+                query, expiresAt, payload.k2(), pageable);
     }
 }

@@ -62,6 +62,10 @@ public class Fork {
         this.status = ForkStatus.OFFER_EXPIRED;
     }
 
+    public void cancel() {
+        this.status = ForkStatus.CANCELLED;
+    }
+
     public boolean isPending() {
         return this.status == ForkStatus.PENDING;
     }
