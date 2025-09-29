@@ -1,0 +1,5 @@
+1. SSAFY SSO
+2. GMS API
+3. S3
+4. 파이어베이스
+5. open weather map API
